@@ -11,4 +11,4 @@ The first release: BetaHub's in-game report form for Godot 4.7, the same form as
 - Screenshot of the moment, the game log, and on Windows the last 60 seconds of play as video (FFmpeg included).
 - Reports upload in the background under a progress toast; BetaHub publishes a report whose own publish is lost.
 - Six themes and a studio theme derived from an accent, a tint and a mode.
-- Project Settings > BetaHub, the `BetaHub` autoload: `open_report_form()`, custom fields, signals.
+- Project Settings > General > Betahub, the `BetaHub` autoload: `open_report_form()`, custom fields, signals.

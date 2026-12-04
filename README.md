@@ -10,8 +10,8 @@ controllers.
 1. Copy `addons/betahub` into your project's `addons` folder (from the latest
    [release](https://github.com/betahub-io/godot-plugin/releases)).
 2. **Project → Project Settings → Plugins**: tick **BetaHub**.
-3. **Project → Project Settings → BetaHub**: set your **Project Id** and **Project Token** (by default reports go
-   to BetaHub's demo project).
+3. **Project → Project Settings → General → Betahub**: set your **Project ID** and **Project Token** (by default
+   reports go to BetaHub's demo project).
 4. Run the game and press F12.
 
 The full guide: [Game Engine Integration → Godot Addon](https://betahub.io/docs/integrations/game-engines/#godot-addon).
@@ -29,7 +29,7 @@ To try it first, open this repository in Godot and run the demo (F5).
   - `bh_report_submission.gd`, `bh_issue_client.gd`, `bh_attachments.gd`: a report on its way to BetaHub.
 - `addons/betahub/bh_service.gd`: the `BetaHub` autoload the plugin adds: game log capture, the report shortcut
   (F12), the screenshot under the form, `await BetaHub.open_report_form()`, hooks for custom fields.
-- `addons/betahub/bh_settings.gd`: Project Settings > BetaHub (`betahub/...`); `bh_plugin.gd` registers them.
+- `addons/betahub/bh_settings.gd`: Project Settings > General > Betahub (`betahub/...`); `bh_plugin.gd` registers them.
 - `addons/betahub/report/bh_http_issue_client.gd`, `bh_http.gd`, `bh_project_limits.gd`: BetaHub over HTTP (draft,
   S3 uploads, email, publish; the project's minimum description lengths).
 - `addons/betahub/recording/`: the gameplay recording (Windows for now; Forward+ or Mobile renderer): the last
