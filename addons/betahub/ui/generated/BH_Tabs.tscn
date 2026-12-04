@@ -1,0 +1,136 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/betahub/ui/runtime/bh_widget.gd" id="1"]
+[ext_resource type="FontFile" path="res://addons/betahub/ui/fonts/BarlowSemiCondensed-Bold.ttf" id="2"]
+
+[sub_resource type="FontVariation" id="font_barlow_semi_condensed_bold_0"]
+base_font = ExtResource("2")
+opentype_features = {1801810542: 0}
+spacing_glyph = 0
+
+[sub_resource type="StyleBoxFlat" id="box_ReportMark"]
+resource_local_to_scene = true
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="box_AttachmentsBadge"]
+resource_local_to_scene = true
+bg_color = Color(0.258824, 0.278431, 0.341176, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="box_AttachmentsMark"]
+resource_local_to_scene = true
+bg_color = Color(0, 0, 0, 0)
+
+[node name="BH_Tabs" type="Control"]
+mouse_filter = 2
+script = ExtResource("1")
+metadata/bh = {"kind": "widget", "asset": "BH_Tabs"}
+
+[node name="Tabs" type="Control" parent="."]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="PrevButton" type="Control" parent="Tabs"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "center", "pad": [0, 0, 18, 0], "fill": 0}, "classes": ["tabs-prev"]}
+
+[node name="ReportTab" type="Control" parent="Tabs"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "column", "slot": {"h": "fill", "v": "bottom", "pad": [0, 0, 34, 0], "fill": 0}, "classes": ["tab"]}
+
+[node name="ReportLine" type="Control" parent="Tabs/ReportTab"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 6], "fill": 0}, "classes": ["tab-line"]}
+
+[node name="ReportKey" type="Control" parent="Tabs/ReportTab/ReportLine"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "center", "pad": [0, 0, 12, 0], "fill": 0}, "classes": ["tab-key"]}
+
+[node name="ReportText" type="Label" parent="Tabs/ReportTab/ReportLine"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_semi_condensed_bold_0")
+theme_override_font_sizes/font_size = 38
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "REPORT A BUG"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 38, "line_height": 46, "spacing": 0, "font": {"family": "barlow-semi-condensed", "weight": "bold", "size": 38, "spacing_em": 0.01}, "wrap": false, "break_words": false, "justify": "start", "classes": ["tab-text"]}
+
+[node name="ReportMarkSize" type="Control" parent="Tabs/ReportTab"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "sizes": {"h": 5}, "classes": ["tab-mark-size"]}
+
+[node name="ReportMark" type="Panel" parent="Tabs/ReportTab/ReportMarkSize"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_ReportMark")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "padding": [0, 0, 0, 0], "classes": ["tab-mark"]}
+
+[node name="AttachmentsTab" type="Control" parent="Tabs"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "column", "slot": {"h": "fill", "v": "bottom", "pad": [0, 0, 34, 0], "fill": 0}, "classes": ["tab"]}
+
+[node name="AttachmentsLine" type="Control" parent="Tabs/AttachmentsTab"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 6], "fill": 0}, "classes": ["tab-line"]}
+
+[node name="AttachmentsKey" type="Control" parent="Tabs/AttachmentsTab/AttachmentsLine"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "center", "pad": [0, 0, 12, 0], "fill": 0}, "classes": ["tab-key"]}
+
+[node name="AttachmentsText" type="Label" parent="Tabs/AttachmentsTab/AttachmentsLine"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_semi_condensed_bold_0")
+theme_override_font_sizes/font_size = 38
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "ATTACHMENTS"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 38, "line_height": 46, "spacing": 0, "font": {"family": "barlow-semi-condensed", "weight": "bold", "size": 38, "spacing_em": 0.01}, "wrap": false, "break_words": false, "justify": "start", "classes": ["tab-text"]}
+
+[node name="AttachmentsBadge" type="Panel" parent="Tabs/AttachmentsTab/AttachmentsLine"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_AttachmentsBadge")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "center", "pad": [12, 0, 0, 0], "fill": 0}, "padding": [11, 1, 11, 1], "classes": ["tab-badge"]}
+
+[node name="AttachmentsCount" type="Label" parent="Tabs/AttachmentsTab/AttachmentsLine/AttachmentsBadge"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_semi_condensed_bold_0")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.898039, 0.901961, 0.921569, 1)
+text = "3"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "fill", "pad": [11, 1, 11, 1], "fill": 0}, "ppem": 22, "line_height": 26, "spacing": 0, "font": {"family": "barlow-semi-condensed", "weight": "bold", "size": 22, "spacing_em": 0}, "wrap": false, "break_words": false, "justify": "start", "classes": ["tab-badge-text"]}
+
+[node name="AttachmentsMarkSize" type="Control" parent="Tabs/AttachmentsTab"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "sizes": {"h": 5}, "classes": ["tab-mark-size"]}
+
+[node name="AttachmentsMark" type="Panel" parent="Tabs/AttachmentsTab/AttachmentsMarkSize"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_AttachmentsMark")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "padding": [0, 0, 0, 0], "classes": ["tab-mark"]}
+
+[node name="NextButton" type="Control" parent="Tabs"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}, "classes": ["tabs-next"]}

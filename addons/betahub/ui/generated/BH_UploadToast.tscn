@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/betahub/ui/runtime/bh_widget.gd" id="1"]
+[ext_resource type="FontFile" path="res://addons/betahub/ui/fonts/BarlowSemiCondensed-Bold.ttf" id="2"]
+[ext_resource type="FontFile" path="res://addons/betahub/ui/fonts/Barlow-Regular.ttf" id="3"]
+
+[sub_resource type="StyleBoxFlat" id="box_Toast"]
+resource_local_to_scene = true
+bg_color = Color(0.105882, 0.117647, 0.152941, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.258824, 0.278431, 0.341176, 1)
+
+[sub_resource type="StyleBoxFlat" id="box_Strip"]
+resource_local_to_scene = true
+bg_color = Color(1, 0.478431, 0.34902, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 0
+corner_radius_bottom_right = 0
+corner_radius_bottom_left = 10
+
+[sub_resource type="FontVariation" id="font_barlow_semi_condensed_bold_0"]
+base_font = ExtResource("2")
+opentype_features = {1801810542: 0}
+spacing_glyph = 0
+
+[sub_resource type="FontVariation" id="font_barlow_regular_0"]
+base_font = ExtResource("3")
+opentype_features = {1801810542: 0}
+spacing_glyph = 0
+
+[node name="BH_UploadToast" type="Control"]
+mouse_filter = 2
+script = ExtResource("1")
+metadata/bh = {"kind": "widget", "asset": "BH_UploadToast"}
+
+[node name="Root" type="Control" parent="."]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "stack", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="ToastSize" type="Control" parent="Root"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "right", "v": "bottom", "pad": [0, 0, 96, 158], "fill": 0}, "sizes": {"min_h": 64}}
+
+[node name="Toast" type="Panel" parent="Root/ToastSize"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_Toast")
+mouse_filter = 2
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "padding": [0, 0, 0, 0], "classes": ["toast"]}
+
+[node name="Line" type="Control" parent="Root/ToastSize/Toast"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="StripSize" type="Control" parent="Root/ToastSize/Toast/Line"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "sizes": {"w": 7}}
+
+[node name="Strip" type="Panel" parent="Root/ToastSize/Toast/Line/StripSize"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_Strip")
+mouse_filter = 2
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "padding": [0, 0, 0, 0], "classes": ["toast-strip"]}
+
+[node name="Ring" type="Control" parent="Root/ToastSize/Toast/Line"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "fill", "v": "center", "pad": [27, 22, 19, 22], "fill": 0}, "sizes": {"w": 46, "h": 46}}
+
+[node name="Texts" type="Control" parent="Root/ToastSize/Toast/Line"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "column", "slot": {"h": "fill", "v": "center", "pad": [0, 22, 30, 22], "fill": 0}}
+
+[node name="Title" type="Label" parent="Root/ToastSize/Toast/Line/Texts"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_semi_condensed_bold_0")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.898039, 0.901961, 0.921569, 1)
+text = "UPLOADING YOUR REPORT"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 28, "line_height": 34, "spacing": 0, "font": {"family": "barlow-semi-condensed", "weight": "bold", "size": 28, "spacing_em": 0.008}, "wrap": false, "break_words": false, "justify": "start", "classes": ["toast-title"]}
+
+[node name="Subtitle" type="Label" parent="Root/ToastSize/Toast/Line/Texts"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_regular_0")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "45% · the game continues"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 24, "line_height": 29, "spacing": 0, "font": {"family": "barlow", "weight": "regular", "size": 24, "spacing_em": 0}, "wrap": false, "break_words": false, "justify": "start", "classes": ["toast-sub"]}

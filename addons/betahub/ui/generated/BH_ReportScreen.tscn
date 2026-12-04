@@ -1,0 +1,1170 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/betahub/ui/runtime/bh_widget.gd" id="1"]
+[ext_resource type="FontFile" path="res://addons/betahub/ui/fonts/BarlowSemiCondensed-Bold.ttf" id="2"]
+[ext_resource type="FontFile" path="res://addons/betahub/ui/fonts/Barlow-Regular.ttf" id="3"]
+[ext_resource type="FontFile" path="res://addons/betahub/ui/fonts/Barlow-Medium.ttf" id="4"]
+[ext_resource type="FontFile" path="res://addons/betahub/ui/fonts/BarlowSemiCondensed-SemiBold.ttf" id="5"]
+[ext_resource type="FontFile" path="res://addons/betahub/ui/fonts/JetBrainsMono-Regular.ttf" id="6"]
+
+[sub_resource type="StyleBoxFlat" id="box_Scrim"]
+resource_local_to_scene = true
+bg_color = Color(0.105882, 0.117647, 0.152941, 0.819608)
+
+[sub_resource type="StyleBoxFlat" id="box_ScrimLeft"]
+resource_local_to_scene = true
+bg_color = Color(0.105882, 0.117647, 0.152941, 1)
+
+[sub_resource type="FontVariation" id="font_barlow_semi_condensed_bold_1"]
+base_font = ExtResource("2")
+opentype_features = {1801810542: 0}
+spacing_glyph = 1
+
+[sub_resource type="FontVariation" id="font_barlow_semi_condensed_bold_0"]
+base_font = ExtResource("2")
+opentype_features = {1801810542: 0}
+spacing_glyph = 0
+
+[sub_resource type="FontVariation" id="font_barlow_regular_0"]
+base_font = ExtResource("3")
+opentype_features = {1801810542: 0}
+spacing_glyph = 0
+
+[sub_resource type="StyleBoxFlat" id="box_TypeRowBox"]
+resource_local_to_scene = true
+bg_color = Color(0.176471, 0.192157, 0.243137, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="FontVariation" id="font_barlow_medium_0"]
+base_font = ExtResource("4")
+opentype_features = {1801810542: 0}
+spacing_glyph = 0
+
+[sub_resource type="StyleBoxFlat" id="box_TypeSwitch"]
+resource_local_to_scene = true
+bg_color = Color(0.066667, 0.07451, 0.094118, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="box_TypeBug"]
+resource_local_to_scene = true
+bg_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="box_TypeSuggestion"]
+resource_local_to_scene = true
+bg_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="FontVariation" id="font_barlow_semi_condensed_semibold_0"]
+base_font = ExtResource("5")
+opentype_features = {1801810542: 0}
+spacing_glyph = 0
+
+[sub_resource type="StyleBoxFlat" id="box_DescriptionGlow"]
+resource_local_to_scene = true
+bg_color = Color(1, 0.478431, 0.34902, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="box_DescriptionBox"]
+resource_local_to_scene = true
+bg_color = Color(0.066667, 0.07451, 0.094118, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.258824, 0.278431, 0.341176, 1)
+
+[sub_resource type="StyleBoxEmpty" id="empty"]
+
+[sub_resource type="StyleBoxFlat" id="box_StepsGlow"]
+resource_local_to_scene = true
+bg_color = Color(1, 0.478431, 0.34902, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="box_StepsBox"]
+resource_local_to_scene = true
+bg_color = Color(0.066667, 0.07451, 0.094118, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.258824, 0.278431, 0.341176, 1)
+
+[sub_resource type="StyleBoxFlat" id="box_TermsRowBox"]
+resource_local_to_scene = true
+bg_color = Color(0.176471, 0.192157, 0.243137, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="box_TermsCheckBox"]
+resource_local_to_scene = true
+bg_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.631373, 0.647059, 0.686275, 1)
+
+[sub_resource type="FontVariation" id="font_jetbrains_mono_regular_0"]
+base_font = ExtResource("6")
+opentype_features = {1801810542: 0}
+spacing_glyph = 0
+
+[sub_resource type="StyleBoxFlat" id="box_EmailGlow"]
+resource_local_to_scene = true
+bg_color = Color(1, 0.478431, 0.34902, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="box_EmailBox"]
+resource_local_to_scene = true
+bg_color = Color(0.066667, 0.07451, 0.094118, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.258824, 0.278431, 0.341176, 1)
+
+[sub_resource type="StyleBoxFlat" id="box_LinkRowBox"]
+resource_local_to_scene = true
+bg_color = Color(0.176471, 0.192157, 0.243137, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="box_Pane"]
+resource_local_to_scene = true
+bg_color = Color(0.066667, 0.07451, 0.094118, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.258824, 0.278431, 0.341176, 1)
+
+[sub_resource type="StyleBoxFlat" id="box_CaptionAction"]
+resource_local_to_scene = true
+bg_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="box_PreviewPane"]
+resource_local_to_scene = true
+bg_color = Color(0.066667, 0.07451, 0.094118, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.258824, 0.278431, 0.341176, 1)
+
+[sub_resource type="StyleBoxFlat" id="box_BarLine"]
+resource_local_to_scene = true
+bg_color = Color(0.258824, 0.278431, 0.341176, 1)
+
+[sub_resource type="StyleBoxFlat" id="box_BarFill"]
+resource_local_to_scene = true
+bg_color = Color(0.062745, 0.070588, 0.090196, 1)
+
+[node name="BH_ReportScreen" type="Control"]
+mouse_filter = 2
+script = ExtResource("1")
+metadata/bh = {"kind": "widget", "asset": "BH_ReportScreen"}
+
+[node name="Root" type="Control" parent="."]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "stack", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="Scrim" type="Panel" parent="Root"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_Scrim")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "padding": [0, 0, 0, 0], "classes": ["scrim"]}
+
+[node name="ScrimSplit" type="Control" parent="Root"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="ScrimLeft" type="Panel" parent="Root/ScrimSplit"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_ScrimLeft")
+mouse_filter = 2
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 51.5}, "opacity": 0.55, "padding": [0, 0, 0, 0], "classes": ["scrim-left"]}
+
+[node name="ScrimRight" type="Control" parent="Root/ScrimSplit"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "space", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 48.5}, "size": [1, 1]}
+
+[node name="Screen" type="Control" parent="Root"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "fill", "pad": [96, 54, 96, 144], "fill": 0}}
+
+[node name="LeftColumn" type="Control" parent="Root/Screen"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "stack", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 47.8}}
+
+[node name="Left" type="Control" parent="Root/Screen/LeftColumn"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "column", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 14, 0], "fill": 0}}
+
+[node name="Head" type="Control" parent="Root/Screen/LeftColumn/Left"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "column", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 29], "fill": 0}, "classes": ["head"]}
+
+[node name="Kicker" type="Label" parent="Root/Screen/LeftColumn/Left/Head"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_semi_condensed_bold_1")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.478431, 0.34902, 1)
+text = "BETAHUB"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 24, "line_height": 29, "spacing": 1, "font": {"family": "barlow-semi-condensed", "weight": "bold", "size": 24, "spacing_em": 0.056}, "wrap": false, "break_words": false, "justify": "start", "classes": ["kicker"]}
+
+[node name="Title" type="Label" parent="Root/Screen/LeftColumn/Left/Head"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_semi_condensed_bold_0")
+theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(0.898039, 0.901961, 0.921569, 1)
+text = "REPORT A BUG"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "fill", "pad": [0, 10, 0, 9], "fill": 0}, "ppem": 48, "line_height": 58, "spacing": 0, "font": {"family": "barlow-semi-condensed", "weight": "bold", "size": 48, "spacing_em": 0.01}, "wrap": false, "break_words": false, "justify": "start", "classes": ["title"]}
+
+[node name="TabsSlot" type="Control" parent="Root/Screen/LeftColumn/Left/Head"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "fill", "v": "fill", "pad": [0, 10, 0, 9], "fill": 0}, "sizes": {"h": 58}, "classes": ["tabs-slot"]}
+
+[node name="Subtitle" type="Label" parent="Root/Screen/LeftColumn/Left/Head"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_regular_0")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "Goes straight to the developers"
+vertical_alignment = 0
+horizontal_alignment = 0
+autowrap_mode = 2
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 24, "line_height": 29, "spacing": 0, "font": {"family": "barlow", "weight": "regular", "size": 24, "spacing_em": 0}, "wrap": true, "break_words": false, "justify": "start", "classes": ["sub"]}
+
+[node name="Form" type="Control" parent="Root/Screen/LeftColumn/Left"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "column", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="TypeRow" type="Control" parent="Root/Screen/LeftColumn/Left/Form"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 20], "fill": 0}, "sizes": {"min_h": 64}, "classes": ["row-size", "field"]}
+
+[node name="TypeRowBox" type="Panel" parent="Root/Screen/LeftColumn/Left/Form/TypeRow"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_TypeRowBox")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "padding": [22, 0, 22, 0], "classes": ["row"]}
+
+[node name="TypeRowLine" type="Control" parent="Root/Screen/LeftColumn/Left/Form/TypeRow/TypeRowBox"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "center", "pad": [22, 0, 22, 0], "fill": 0}}
+
+[node name="TypeName" type="Label" parent="Root/Screen/LeftColumn/Left/Form/TypeRow/TypeRowBox/TypeRowLine"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_medium_0")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.898039, 0.901961, 0.921569, 1)
+text = "Report type"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 28, "line_height": 34, "spacing": 0, "font": {"family": "barlow", "weight": "medium", "size": 28, "spacing_em": 0}, "wrap": false, "break_words": false, "justify": "start", "classes": ["row-name"]}
+
+[node name="TypeGap" type="Control" parent="Root/Screen/LeftColumn/Left/Form/TypeRow/TypeRowBox/TypeRowLine"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "space", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 1}, "size": [15, 0], "classes": ["row-gap"]}
+
+[node name="TypeSwitch" type="Panel" parent="Root/Screen/LeftColumn/Left/Form/TypeRow/TypeRowBox/TypeRowLine"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_TypeSwitch")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}, "padding": [4, 4, 4, 4], "classes": ["switch"]}
+
+[node name="TypeSwitchLine" type="Control" parent="Root/Screen/LeftColumn/Left/Form/TypeRow/TypeRowBox/TypeRowLine/TypeSwitch"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "fill", "pad": [4, 4, 4, 4], "fill": 0}}
+
+[node name="TypeBug" type="Panel" parent="Root/Screen/LeftColumn/Left/Form/TypeRow/TypeRowBox/TypeRowLine/TypeSwitch/TypeSwitchLine"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_TypeBug")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "padding": [18, 7, 18, 7], "classes": ["switch-option"]}
+
+[node name="TypeBugText" type="Label" parent="Root/Screen/LeftColumn/Left/Form/TypeRow/TypeRowBox/TypeRowLine/TypeSwitch/TypeSwitchLine/TypeBug"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_semi_condensed_bold_1")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "BUG"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "center", "v": "center", "pad": [18, 7, 18, 7], "fill": 0}, "ppem": 24, "line_height": 29, "spacing": 1, "font": {"family": "barlow-semi-condensed", "weight": "bold", "size": 24, "spacing_em": 0.06}, "wrap": false, "break_words": false, "justify": "start", "classes": ["switch-text"]}
+
+[node name="TypeSuggestion" type="Panel" parent="Root/Screen/LeftColumn/Left/Form/TypeRow/TypeRowBox/TypeRowLine/TypeSwitch/TypeSwitchLine"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_TypeSuggestion")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "padding": [18, 7, 18, 7], "classes": ["switch-option"]}
+
+[node name="TypeSuggestionText" type="Label" parent="Root/Screen/LeftColumn/Left/Form/TypeRow/TypeRowBox/TypeRowLine/TypeSwitch/TypeSwitchLine/TypeSuggestion"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_semi_condensed_bold_1")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "SUGGESTION"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "center", "v": "center", "pad": [18, 7, 18, 7], "fill": 0}, "ppem": 24, "line_height": 29, "spacing": 1, "font": {"family": "barlow-semi-condensed", "weight": "bold", "size": 24, "spacing_em": 0.06}, "wrap": false, "break_words": false, "justify": "start", "classes": ["switch-text"]}
+
+[node name="DescriptionField" type="Control" parent="Root/Screen/LeftColumn/Left/Form"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "column", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 20], "fill": 0}, "classes": ["field"]}
+
+[node name="DescriptionTop" type="Control" parent="Root/Screen/LeftColumn/Left/Form/DescriptionField"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 9], "fill": 0}, "classes": ["field-top"]}
+
+[node name="DescriptionLabel" type="Label" parent="Root/Screen/LeftColumn/Left/Form/DescriptionField/DescriptionTop"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_semi_condensed_semibold_0")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "WHAT HAPPENED"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "bottom", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 26, "line_height": 31, "spacing": 0, "font": {"family": "barlow-semi-condensed", "weight": "semibold", "size": 26, "spacing_em": 0.015}, "wrap": false, "break_words": false, "justify": "start", "classes": ["label"]}
+
+[node name="DescriptionTopGap" type="Control" parent="Root/Screen/LeftColumn/Left/Form/DescriptionField/DescriptionTop"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "space", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 1}, "size": [1, 1]}
+
+[node name="DescriptionTag" type="Label" parent="Root/Screen/LeftColumn/Left/Form/DescriptionField/DescriptionTop"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_medium_0")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "required"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "bottom", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 24, "line_height": 29, "spacing": 0, "font": {"family": "barlow", "weight": "medium", "size": 24, "spacing_em": 0}, "wrap": false, "break_words": false, "justify": "start", "classes": ["tag"]}
+
+[node name="DescriptionWrap" type="Control" parent="Root/Screen/LeftColumn/Left/Form/DescriptionField"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "stack", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="DescriptionGlow" type="Panel" parent="Root/Screen/LeftColumn/Left/Form/DescriptionField/DescriptionWrap"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_DescriptionGlow")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [-7, -7, -7, -7], "fill": 0}, "hidden": true, "opacity": 0.24, "padding": [4, 2, 4, 2], "classes": ["glow"]}
+
+[node name="DescriptionBox" type="Panel" parent="Root/Screen/LeftColumn/Left/Form/DescriptionField/DescriptionWrap"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_DescriptionBox")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "padding": [20, 17, 20, 17], "classes": ["box"]}
+
+[node name="DescriptionSize" type="Control" parent="Root/Screen/LeftColumn/Left/Form/DescriptionField/DescriptionWrap/DescriptionBox"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "fill", "v": "fill", "pad": [20, 17, 20, 17], "fill": 0}, "sizes": {"min_h": 112, "max_h": 216}}
+
+[node name="DescriptionStack" type="Control" parent="Root/Screen/LeftColumn/Left/Form/DescriptionField/DescriptionWrap/DescriptionBox/DescriptionSize"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "stack", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="DescriptionInput" type="TextEdit" parent="Root/Screen/LeftColumn/Left/Form/DescriptionField/DescriptionWrap/DescriptionBox/DescriptionSize/DescriptionStack"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_regular_0")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.898039, 0.901961, 0.921569, 1)
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/focus = SubResource("empty")
+theme_override_styles/read_only = SubResource("empty")
+context_menu_enabled = false
+wrap_mode = 1
+autowrap_mode = 3
+mouse_filter = 0
+metadata/bh = {"kind": "input", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 30, "line_height": 36, "spacing": 0, "font": {"family": "barlow", "weight": "regular", "size": 30, "spacing_em": 0}, "wrap": true, "break_words": true, "classes": ["input", "input-lines"]}
+
+[node name="DescriptionHint" type="Label" parent="Root/Screen/LeftColumn/Left/Form/DescriptionField/DescriptionWrap/DescriptionBox/DescriptionSize/DescriptionStack"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_regular_0")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "Describe what happened"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "left", "v": "top", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 30, "line_height": 36, "spacing": 0, "font": {"family": "barlow", "weight": "regular", "size": 30, "spacing_em": 0}, "wrap": false, "break_words": false, "justify": "start", "classes": ["hint"]}
+
+[node name="DescriptionNote" type="Label" parent="Root/Screen/LeftColumn/Left/Form/DescriptionField"]
+unique_name_in_owner = true
+visible = false
+theme_override_fonts/font = SubResource("font_barlow_regular_0")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.913725, 0.72549, 0.286275, 1)
+text = "Write at least 50 characters (9 more)."
+vertical_alignment = 0
+horizontal_alignment = 0
+autowrap_mode = 2
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "fill", "pad": [0, 10, 0, 0], "fill": 0}, "ppem": 26, "line_height": 31, "spacing": 0, "font": {"family": "barlow", "weight": "regular", "size": 26, "spacing_em": 0}, "wrap": true, "break_words": false, "justify": "start", "classes": ["field-note"]}
+
+[node name="StepsField" type="Control" parent="Root/Screen/LeftColumn/Left/Form"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "column", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 20], "fill": 0}, "classes": ["field"]}
+
+[node name="StepsTop" type="Control" parent="Root/Screen/LeftColumn/Left/Form/StepsField"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 9], "fill": 0}, "classes": ["field-top"]}
+
+[node name="StepsLabel" type="Label" parent="Root/Screen/LeftColumn/Left/Form/StepsField/StepsTop"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_semi_condensed_semibold_0")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "STEPS TO REPRODUCE"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "bottom", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 26, "line_height": 31, "spacing": 0, "font": {"family": "barlow-semi-condensed", "weight": "semibold", "size": 26, "spacing_em": 0.015}, "wrap": false, "break_words": false, "justify": "start", "classes": ["label"]}
+
+[node name="StepsTopGap" type="Control" parent="Root/Screen/LeftColumn/Left/Form/StepsField/StepsTop"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "space", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 1}, "size": [1, 1]}
+
+[node name="StepsTag" type="Label" parent="Root/Screen/LeftColumn/Left/Form/StepsField/StepsTop"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_medium_0")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "optional"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "bottom", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 24, "line_height": 29, "spacing": 0, "font": {"family": "barlow", "weight": "medium", "size": 24, "spacing_em": 0}, "wrap": false, "break_words": false, "justify": "start", "classes": ["tag"]}
+
+[node name="StepsWrap" type="Control" parent="Root/Screen/LeftColumn/Left/Form/StepsField"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "stack", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="StepsGlow" type="Panel" parent="Root/Screen/LeftColumn/Left/Form/StepsField/StepsWrap"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_StepsGlow")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [-7, -7, -7, -7], "fill": 0}, "hidden": true, "opacity": 0.24, "padding": [4, 2, 4, 2], "classes": ["glow"]}
+
+[node name="StepsBox" type="Panel" parent="Root/Screen/LeftColumn/Left/Form/StepsField/StepsWrap"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_StepsBox")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "padding": [20, 17, 20, 17], "classes": ["box"]}
+
+[node name="StepsSize" type="Control" parent="Root/Screen/LeftColumn/Left/Form/StepsField/StepsWrap/StepsBox"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "fill", "v": "fill", "pad": [20, 17, 20, 17], "fill": 0}, "sizes": {"max_h": 144}}
+
+[node name="StepsStack" type="Control" parent="Root/Screen/LeftColumn/Left/Form/StepsField/StepsWrap/StepsBox/StepsSize"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "stack", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="StepsInput" type="TextEdit" parent="Root/Screen/LeftColumn/Left/Form/StepsField/StepsWrap/StepsBox/StepsSize/StepsStack"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_regular_0")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.898039, 0.901961, 0.921569, 1)
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/focus = SubResource("empty")
+theme_override_styles/read_only = SubResource("empty")
+context_menu_enabled = false
+wrap_mode = 1
+autowrap_mode = 3
+mouse_filter = 0
+metadata/bh = {"kind": "input", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 30, "line_height": 36, "spacing": 0, "font": {"family": "barlow", "weight": "regular", "size": 30, "spacing_em": 0}, "wrap": true, "break_words": true, "classes": ["input", "input-lines"]}
+
+[node name="StepsHint" type="Label" parent="Root/Screen/LeftColumn/Left/Form/StepsField/StepsWrap/StepsBox/StepsSize/StepsStack"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_regular_0")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "Add steps if you can. It helps a lot."
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "left", "v": "top", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 30, "line_height": 36, "spacing": 0, "font": {"family": "barlow", "weight": "regular", "size": 30, "spacing_em": 0}, "wrap": false, "break_words": false, "justify": "start", "classes": ["hint"]}
+
+[node name="TermsRow" type="Control" parent="Root/Screen/LeftColumn/Left/Form"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "sizes": {"min_h": 64}, "classes": ["row-size"]}
+
+[node name="TermsRowBox" type="Panel" parent="Root/Screen/LeftColumn/Left/Form/TermsRow"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_TermsRowBox")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "padding": [22, 0, 22, 0], "classes": ["row"]}
+
+[node name="TermsRowLine" type="Control" parent="Root/Screen/LeftColumn/Left/Form/TermsRow/TermsRowBox"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "center", "pad": [22, 0, 22, 0], "fill": 0}}
+
+[node name="TermsCheck" type="Control" parent="Root/Screen/LeftColumn/Left/Form/TermsRow/TermsRowBox/TermsRowLine"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "fill", "v": "center", "pad": [0, 0, 18, 0], "fill": 0}, "sizes": {"w": 38, "h": 38}, "classes": ["check-size"]}
+
+[node name="TermsCheckBox" type="Panel" parent="Root/Screen/LeftColumn/Left/Form/TermsRow/TermsRowBox/TermsRowLine/TermsCheck"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_TermsCheckBox")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "padding": [0, 0, 0, 0], "classes": ["check"]}
+
+[node name="TermsCheckMark" type="Label" parent="Root/Screen/LeftColumn/Left/Form/TermsRow/TermsRowBox/TermsRowLine/TermsCheck/TermsCheckBox"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_jetbrains_mono_regular_0")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0, 0, 0, 0)
+text = "✓"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "center", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 28, "line_height": 37, "spacing": 0, "font": {"family": "jetbrains-mono", "weight": "regular", "size": 28, "spacing_em": 0}, "wrap": false, "break_words": false, "justify": "start", "classes": ["check-mark"]}
+
+[node name="TermsName" type="Label" parent="Root/Screen/LeftColumn/Left/Form/TermsRow/TermsRowBox/TermsRowLine"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_medium_0")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.898039, 0.901961, 0.921569, 1)
+text = "I accept the terms of bug reporting"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 28, "line_height": 34, "spacing": 0, "font": {"family": "barlow", "weight": "medium", "size": 28, "spacing_em": 0}, "wrap": false, "break_words": false, "justify": "start", "classes": ["row-name"]}
+
+[node name="TermsNote" type="Label" parent="Root/Screen/LeftColumn/Left/Form"]
+unique_name_in_owner = true
+visible = false
+theme_override_fonts/font = SubResource("font_barlow_regular_0")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.913725, 0.72549, 0.286275, 1)
+text = "Accept the terms to send."
+vertical_alignment = 0
+horizontal_alignment = 0
+autowrap_mode = 2
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "fill", "pad": [0, 10, 0, 0], "fill": 0}, "ppem": 26, "line_height": 31, "spacing": 0, "font": {"family": "barlow", "weight": "regular", "size": 26, "spacing_em": 0}, "wrap": true, "break_words": false, "justify": "start", "classes": ["field-note"]}
+
+[node name="Sent" type="Control" parent="Root/Screen/LeftColumn/Left"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+metadata/bh = {"kind": "column", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="EmailField" type="Control" parent="Root/Screen/LeftColumn/Left/Sent"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "column", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 20], "fill": 0}, "classes": ["field"]}
+
+[node name="EmailTop" type="Control" parent="Root/Screen/LeftColumn/Left/Sent/EmailField"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 9], "fill": 0}, "classes": ["field-top"]}
+
+[node name="EmailLabel" type="Label" parent="Root/Screen/LeftColumn/Left/Sent/EmailField/EmailTop"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_semi_condensed_semibold_0")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "EMAIL ME WHEN IT'S FIXED"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "bottom", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 26, "line_height": 31, "spacing": 0, "font": {"family": "barlow-semi-condensed", "weight": "semibold", "size": 26, "spacing_em": 0.015}, "wrap": false, "break_words": false, "justify": "start", "classes": ["label"]}
+
+[node name="EmailTopGap" type="Control" parent="Root/Screen/LeftColumn/Left/Sent/EmailField/EmailTop"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "space", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 1}, "size": [1, 1]}
+
+[node name="EmailTag" type="Label" parent="Root/Screen/LeftColumn/Left/Sent/EmailField/EmailTop"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_medium_0")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "optional"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "bottom", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 24, "line_height": 29, "spacing": 0, "font": {"family": "barlow", "weight": "medium", "size": 24, "spacing_em": 0}, "wrap": false, "break_words": false, "justify": "start", "classes": ["tag"]}
+
+[node name="EmailWrap" type="Control" parent="Root/Screen/LeftColumn/Left/Sent/EmailField"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "stack", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="EmailGlow" type="Panel" parent="Root/Screen/LeftColumn/Left/Sent/EmailField/EmailWrap"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_EmailGlow")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [-7, -7, -7, -7], "fill": 0}, "hidden": true, "opacity": 0.24, "padding": [4, 2, 4, 2], "classes": ["glow"]}
+
+[node name="EmailBox" type="Panel" parent="Root/Screen/LeftColumn/Left/Sent/EmailField/EmailWrap"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_EmailBox")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "padding": [20, 17, 20, 17], "classes": ["box"]}
+
+[node name="EmailStack" type="Control" parent="Root/Screen/LeftColumn/Left/Sent/EmailField/EmailWrap/EmailBox"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "stack", "slot": {"h": "fill", "v": "fill", "pad": [20, 17, 20, 17], "fill": 0}}
+
+[node name="EmailInput" type="LineEdit" parent="Root/Screen/LeftColumn/Left/Sent/EmailField/EmailWrap/EmailBox/EmailStack"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_regular_0")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.898039, 0.901961, 0.921569, 1)
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/focus = SubResource("empty")
+theme_override_styles/read_only = SubResource("empty")
+context_menu_enabled = false
+mouse_filter = 0
+metadata/bh = {"kind": "input", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 30, "line_height": 36, "spacing": 0, "font": {"family": "barlow", "weight": "regular", "size": 30, "spacing_em": 0}, "wrap": false, "break_words": false, "classes": ["input"]}
+
+[node name="EmailHint" type="Label" parent="Root/Screen/LeftColumn/Left/Sent/EmailField/EmailWrap/EmailBox/EmailStack"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_regular_0")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "you@example.com"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "left", "v": "top", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 30, "line_height": 36, "spacing": 0, "font": {"family": "barlow", "weight": "regular", "size": 30, "spacing_em": 0}, "wrap": false, "break_words": false, "justify": "start", "classes": ["hint"]}
+
+[node name="SentNote" type="Label" parent="Root/Screen/LeftColumn/Left/Sent"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_regular_0")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "One email when it's fixed. Nothing else, no account."
+vertical_alignment = 0
+horizontal_alignment = 0
+autowrap_mode = 2
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 20], "fill": 0}, "ppem": 26, "line_height": 31, "spacing": 0, "font": {"family": "barlow", "weight": "regular", "size": 26, "spacing_em": 0}, "wrap": true, "break_words": false, "justify": "start", "classes": ["note"]}
+
+[node name="LinkRow" type="Control" parent="Root/Screen/LeftColumn/Left/Sent"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "sizes": {"min_h": 64}, "classes": ["row-size"]}
+
+[node name="LinkRowBox" type="Panel" parent="Root/Screen/LeftColumn/Left/Sent/LinkRow"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_LinkRowBox")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "padding": [22, 0, 22, 0], "classes": ["row"]}
+
+[node name="LinkRowLine" type="Control" parent="Root/Screen/LeftColumn/Left/Sent/LinkRow/LinkRowBox"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "center", "pad": [22, 0, 22, 0], "fill": 0}}
+
+[node name="LinkName" type="Label" parent="Root/Screen/LeftColumn/Left/Sent/LinkRow/LinkRowBox/LinkRowLine"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_medium_0")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.898039, 0.901961, 0.921569, 1)
+text = "Report link"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 28, "line_height": 34, "spacing": 0, "font": {"family": "barlow", "weight": "medium", "size": 28, "spacing_em": 0}, "wrap": false, "break_words": false, "justify": "start", "classes": ["row-name"]}
+
+[node name="LinkGap" type="Control" parent="Root/Screen/LeftColumn/Left/Sent/LinkRow/LinkRowBox/LinkRowLine"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "space", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 1}, "size": [15, 0], "classes": ["row-gap"]}
+
+[node name="LinkValue" type="Label" parent="Root/Screen/LeftColumn/Left/Sent/LinkRow/LinkRowBox/LinkRowLine"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_semi_condensed_bold_0")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 0.478431, 0.34902, 1)
+text = "COPY"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 26, "line_height": 31, "spacing": 0, "font": {"family": "barlow-semi-condensed", "weight": "bold", "size": 26, "spacing_em": 0.013}, "wrap": false, "break_words": false, "justify": "start", "classes": ["row-value"]}
+
+[node name="Gutter" type="Control" parent="Root/Screen"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "space", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 7.8}, "size": [1, 1]}
+
+[node name="Right" type="Control" parent="Root/Screen"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "column", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 44.4}}
+
+[node name="PaneSize" type="Control" parent="Root/Screen/Right"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "sizes": {"h": 431}}
+
+[node name="Pane" type="Panel" parent="Root/Screen/Right/PaneSize"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_Pane")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "padding": [3, 3, 3, 3], "classes": ["pane"]}
+
+[node name="PaneContent" type="Control" parent="Root/Screen/Right/PaneSize/Pane"]
+unique_name_in_owner = true
+clip_contents = true
+mouse_filter = 2
+metadata/bh = {"kind": "stack", "slot": {"h": "fill", "v": "fill", "pad": [3, 3, 3, 3], "fill": 0}, "classes": ["pane-content"]}
+
+[node name="PaneImageSize" type="Control" parent="Root/Screen/Right/PaneSize/Pane/PaneContent"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "center", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}, "sizes": {}}
+
+[node name="PaneImage" type="TextureRect" parent="Root/Screen/Right/PaneSize/Pane/PaneContent/PaneImageSize"]
+unique_name_in_owner = true
+expand_mode = 1
+stretch_mode = 0
+modulate = Color(0.164706, 0.141176, 0.12549, 1)
+mouse_filter = 2
+metadata/bh = {"kind": "image", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "size": [32, 32]}
+
+[node name="PaneEmpty" type="Label" parent="Root/Screen/Right/PaneSize/Pane/PaneContent"]
+unique_name_in_owner = true
+visible = false
+theme_override_fonts/font = SubResource("font_barlow_regular_0")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "No screenshot this time"
+vertical_alignment = 0
+horizontal_alignment = 1
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "center", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 24, "line_height": 29, "spacing": 0, "font": {"family": "barlow", "weight": "regular", "size": 24, "spacing_em": 0}, "wrap": false, "break_words": false, "justify": "center", "classes": ["empty"]}
+
+[node name="PaneFrames" type="Control" parent="Root/Screen/Right/PaneSize/Pane/PaneContent"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+metadata/bh = {"kind": "grid", "slot": {"h": "fill", "v": "fill", "pad": [10, 8, 10, 8], "fill": 0}, "cell_pad": [2, 4, 2, 4]}
+
+[node name="PaneLog" type="Control" parent="Root/Screen/Right/PaneSize/Pane/PaneContent"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+metadata/bh = {"kind": "column", "slot": {"h": "fill", "v": "fill", "pad": [23, 19, 23, 19], "fill": 0}}
+
+[node name="Caption" type="Control" parent="Root/Screen/Right"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "fill", "pad": [0, 15, 0, 25], "fill": 0}}
+
+[node name="CaptionLeft" type="Label" parent="Root/Screen/Right/Caption"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_semi_condensed_semibold_0")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "YOUR SCREENSHOT · THIS FRAME"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 24, "line_height": 29, "spacing": 0, "font": {"family": "barlow-semi-condensed", "weight": "semibold", "size": 24, "spacing_em": 0.014}, "wrap": false, "break_words": false, "justify": "start", "classes": ["caption"]}
+
+[node name="CaptionGap" type="Control" parent="Root/Screen/Right/Caption"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "space", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 1}, "size": [1, 1]}
+
+[node name="CaptionAction" type="Panel" parent="Root/Screen/Right/Caption"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_CaptionAction")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "center", "pad": [19, -4, -10, -4], "fill": 0}, "padding": [10, 4, 10, 4], "classes": ["caption-action"]}
+
+[node name="CaptionRight" type="Control" parent="Root/Screen/Right/Caption/CaptionAction"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "center", "pad": [10, 4, 10, 4], "fill": 0}}
+
+[node name="CaptionGlyph" type="Control" parent="Root/Screen/Right/Caption/CaptionAction/CaptionRight"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="CaptionRightText" type="Label" parent="Root/Screen/Right/Caption/CaptionAction/CaptionRight"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_medium_0")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.898039, 0.901961, 0.921569, 1)
+text = "13:27:39"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "center", "pad": [10, 0, 0, 0], "fill": 0}, "ppem": 24, "line_height": 29, "spacing": 0, "font": {"family": "barlow", "weight": "medium", "size": 24, "spacing_em": 0}, "wrap": false, "break_words": false, "justify": "start", "classes": ["caption-right"]}
+
+[node name="Attachments" type="Control" parent="Root/Screen/Right"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "column", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="Group" type="Control" parent="Root/Screen/Right/Attachments"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "fill", "pad": [0, 7, 0, 12], "fill": 0}}
+
+[node name="GroupLabel" type="Label" parent="Root/Screen/Right/Attachments/Group"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_semi_condensed_semibold_0")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "SENDING ALONG"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 26, "line_height": 31, "spacing": 0, "font": {"family": "barlow-semi-condensed", "weight": "semibold", "size": 26, "spacing_em": 0.015}, "wrap": false, "break_words": false, "justify": "start", "classes": ["group"]}
+
+[node name="GroupGap" type="Control" parent="Root/Screen/Right/Attachments/Group"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "space", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 1}, "size": [1, 1]}
+
+[node name="GroupCount" type="Label" parent="Root/Screen/Right/Attachments/Group"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_semi_condensed_semibold_0")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "3 OF 3"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 26, "line_height": 31, "spacing": 0, "font": {"family": "barlow-semi-condensed", "weight": "semibold", "size": 26, "spacing_em": 0.015}, "wrap": false, "break_words": false, "justify": "start", "classes": ["group"]}
+
+[node name="Rows" type="Control" parent="Root/Screen/Right/Attachments"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "column", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="SentWith" type="Control" parent="Root/Screen/Right"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+metadata/bh = {"kind": "column", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="SentWithGroup" type="Control" parent="Root/Screen/Right/SentWith"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "fill", "pad": [0, 7, 0, 12], "fill": 0}}
+
+[node name="SentWithLabel" type="Label" parent="Root/Screen/Right/SentWith/SentWithGroup"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_semi_condensed_semibold_0")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "SENT WITH THIS REPORT"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 26, "line_height": 31, "spacing": 0, "font": {"family": "barlow-semi-condensed", "weight": "semibold", "size": 26, "spacing_em": 0.015}, "wrap": false, "break_words": false, "justify": "start", "classes": ["group"]}
+
+[node name="SentWithGap" type="Control" parent="Root/Screen/Right/SentWith/SentWithGroup"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "space", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 1}, "size": [1, 1]}
+
+[node name="SentWithCount" type="Label" parent="Root/Screen/Right/SentWith/SentWithGroup"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_semi_condensed_semibold_0")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "3"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 26, "line_height": 31, "spacing": 0, "font": {"family": "barlow-semi-condensed", "weight": "semibold", "size": 26, "spacing_em": 0.015}, "wrap": false, "break_words": false, "justify": "start", "classes": ["group"]}
+
+[node name="SentList" type="Label" parent="Root/Screen/Right/SentWith"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_regular_0")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.898039, 0.901961, 0.921569, 1)
+text = "Screenshot · Last 60 s of play · Game log"
+vertical_alignment = 0
+horizontal_alignment = 0
+autowrap_mode = 2
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 26, "line_height": 31, "spacing": 0, "font": {"family": "barlow", "weight": "regular", "size": 26, "spacing_em": 0}, "wrap": true, "break_words": false, "justify": "start", "classes": ["sent-list"]}
+
+[node name="Preview" type="Control" parent="Root"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+metadata/bh = {"kind": "stack", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="PreviewHead" type="Control" parent="Root/Preview"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "top", "pad": [96, 54, 96, 0], "fill": 0}}
+
+[node name="PreviewTitles" type="Control" parent="Root/Preview/PreviewHead"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "column", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 1}}
+
+[node name="PreviewKicker" type="Label" parent="Root/Preview/PreviewHead/PreviewTitles"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_semi_condensed_bold_1")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.478431, 0.34902, 1)
+text = "BETAHUB"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 24, "line_height": 29, "spacing": 1, "font": {"family": "barlow-semi-condensed", "weight": "bold", "size": 24, "spacing_em": 0.056}, "wrap": false, "break_words": false, "justify": "start", "classes": ["kicker"]}
+
+[node name="PreviewTabsSlot" type="Control" parent="Root/Preview/PreviewHead/PreviewTitles"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "fill", "v": "fill", "pad": [0, 10, 0, 9], "fill": 0}, "sizes": {"h": 58}, "classes": ["tabs-slot"]}
+
+[node name="PreviewSubtitle" type="Label" parent="Root/Preview/PreviewHead/PreviewTitles"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_regular_0")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "Game log · Last lines · the full file is sent"
+vertical_alignment = 0
+horizontal_alignment = 0
+autowrap_mode = 2
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 24, "line_height": 29, "spacing": 0, "font": {"family": "barlow", "weight": "regular", "size": 24, "spacing_em": 0}, "wrap": true, "break_words": false, "justify": "start", "classes": ["sub"]}
+
+[node name="PreviewCount" type="Label" parent="Root/Preview/PreviewHead"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_semi_condensed_semibold_0")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "3 OF 3"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "bottom", "pad": [24, 0, 0, 0], "fill": 0}, "ppem": 24, "line_height": 29, "spacing": 0, "font": {"family": "barlow-semi-condensed", "weight": "semibold", "size": 24, "spacing_em": 0.014}, "wrap": false, "break_words": false, "justify": "start", "classes": ["caption"]}
+
+[node name="PreviewBody" type="Control" parent="Root/Preview"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "fill", "pad": [96, 242, 96, 144], "fill": 0}}
+
+[node name="PreviewListSize" type="Control" parent="Root/Preview/PreviewBody"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 38, 0], "fill": 0}, "sizes": {"w": 461}}
+
+[node name="PreviewList" type="Control" parent="Root/Preview/PreviewBody/PreviewListSize"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "column", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="PreviewPane" type="Panel" parent="Root/Preview/PreviewBody"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_PreviewPane")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 1}, "padding": [3, 3, 3, 3], "classes": ["pane"]}
+
+[node name="PreviewContent" type="Control" parent="Root/Preview/PreviewBody/PreviewPane"]
+unique_name_in_owner = true
+clip_contents = true
+mouse_filter = 2
+metadata/bh = {"kind": "stack", "slot": {"h": "fill", "v": "fill", "pad": [3, 3, 3, 3], "fill": 0}, "classes": ["pane-content"]}
+
+[node name="PreviewImageSize" type="Control" parent="Root/Preview/PreviewBody/PreviewPane/PreviewContent"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "center", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}, "sizes": {}}
+
+[node name="PreviewImage" type="TextureRect" parent="Root/Preview/PreviewBody/PreviewPane/PreviewContent/PreviewImageSize"]
+unique_name_in_owner = true
+expand_mode = 1
+stretch_mode = 0
+modulate = Color(0.164706, 0.141176, 0.12549, 1)
+mouse_filter = 2
+metadata/bh = {"kind": "image", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "size": [32, 32]}
+
+[node name="PreviewEmpty" type="Label" parent="Root/Preview/PreviewBody/PreviewPane/PreviewContent"]
+unique_name_in_owner = true
+visible = false
+theme_override_fonts/font = SubResource("font_barlow_regular_0")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "No screenshot this time"
+vertical_alignment = 0
+horizontal_alignment = 1
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "center", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 24, "line_height": 29, "spacing": 0, "font": {"family": "barlow", "weight": "regular", "size": 24, "spacing_em": 0}, "wrap": false, "break_words": false, "justify": "center", "classes": ["empty"]}
+
+[node name="PreviewFrames" type="Control" parent="Root/Preview/PreviewBody/PreviewPane/PreviewContent"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+metadata/bh = {"kind": "grid", "slot": {"h": "fill", "v": "fill", "pad": [10, 8, 10, 8], "fill": 0}, "cell_pad": [2, 4, 2, 4]}
+
+[node name="PreviewLog" type="ScrollContainer" parent="Root/Preview/PreviewBody/PreviewPane/PreviewContent"]
+unique_name_in_owner = true
+visible = false
+horizontal_scroll_mode = 0
+mouse_filter = 1
+metadata/bh = {"kind": "scroll", "slot": {"h": "fill", "v": "fill", "pad": [23, 19, 8, 19], "fill": 0}, "scrollbar": {"width": 10, "color": "#424757", "hover": "#A1A5AF", "active": "#FF7A59"}, "classes": ["log-scroll"]}
+
+[node name="PreviewLogLines" type="Control" parent="Root/Preview/PreviewBody/PreviewPane/PreviewContent/PreviewLog"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "column", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="Bar" type="Control" parent="Root"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "column", "slot": {"h": "fill", "v": "bottom", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="BarLineSize" type="Control" parent="Root/Bar"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "sizes": {"h": 1}}
+
+[node name="BarLine" type="Panel" parent="Root/Bar/BarLineSize"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_BarLine")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "padding": [0, 0, 0, 0], "classes": ["bar-line"]}
+
+[node name="BarFill" type="Panel" parent="Root/Bar"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_BarFill")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "padding": [82, 0, 82, 0], "classes": ["bar"]}
+
+[node name="BarRows" type="Control" parent="Root/Bar/BarFill"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "column", "slot": {"h": "fill", "v": "fill", "pad": [82, 0, 82, 0], "fill": 0}}
+
+[node name="BarSize" type="Control" parent="Root/Bar/BarFill/BarRows"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "sizes": {"h": 70}}
+
+[node name="Prompts" type="Control" parent="Root/Bar/BarFill/BarRows/BarSize"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="PromptsLeft" type="Control" parent="Root/Bar/BarFill/BarRows/BarSize/Prompts"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="PromptsGap" type="Control" parent="Root/Bar/BarFill/BarRows/BarSize/Prompts"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "space", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 1}, "size": [1, 1]}
+
+[node name="PromptsRight" type="Control" parent="Root/Bar/BarFill/BarRows/BarSize/Prompts"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "row", "slot": {"h": "fill", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="BarBottom" type="Control" parent="Root/Bar/BarFill/BarRows"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "space", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "size": [0, 54]}

@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/betahub/ui/runtime/bh_widget.gd" id="1"]
+[ext_resource type="FontFile" path="res://addons/betahub/ui/fonts/JetBrainsMono-Regular.ttf" id="2"]
+
+[sub_resource type="FontVariation" id="font_jetbrains_mono_regular_0"]
+base_font = ExtResource("2")
+opentype_features = {1801810542: 0}
+spacing_glyph = 0
+
+[node name="BH_TextLine" type="Control"]
+mouse_filter = 2
+script = ExtResource("1")
+metadata/bh = {"kind": "widget", "asset": "BH_TextLine"}
+
+[node name="Line" type="Label" parent="."]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_jetbrains_mono_regular_0")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.631373, 0.647059, 0.686275, 1)
+text = "[13:27:39] LogInventory: Warning: item 1043 has no owner"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 20, "line_height": 26, "spacing": 0, "font": {"family": "jetbrains-mono", "weight": "regular", "size": 20, "spacing_em": 0}, "wrap": false, "break_words": false, "justify": "start", "classes": ["log-line"]}

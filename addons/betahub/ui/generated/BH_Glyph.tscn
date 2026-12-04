@@ -1,0 +1,204 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/betahub/ui/runtime/bh_widget.gd" id="1"]
+[ext_resource type="FontFile" path="res://addons/betahub/ui/fonts/Barlow-Bold.ttf" id="2"]
+[ext_resource type="FontFile" path="res://addons/betahub/ui/fonts/JetBrainsMono-Regular.ttf" id="3"]
+
+[sub_resource type="StyleBoxFlat" id="box_KeyEdge"]
+resource_local_to_scene = true
+bg_color = Color(0.662745, 0.678431, 0.721569, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="box_KeyFace"]
+resource_local_to_scene = true
+bg_color = Color(0.905882, 0.909804, 0.92549, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="FontVariation" id="font_barlow_bold_0"]
+base_font = ExtResource("2")
+opentype_features = {1801810542: 0}
+spacing_glyph = 0
+
+[sub_resource type="StyleBoxFlat" id="box_PadEdge"]
+resource_local_to_scene = true
+bg_color = Color(0.360784, 0.721569, 0.172549, 1)
+corner_radius_top_left = 19
+corner_radius_top_right = 19
+corner_radius_bottom_right = 19
+corner_radius_bottom_left = 19
+
+[sub_resource type="StyleBoxFlat" id="box_PadFace"]
+resource_local_to_scene = true
+bg_color = Color(0.360784, 0.721569, 0.172549, 1)
+corner_radius_top_left = 17
+corner_radius_top_right = 17
+corner_radius_bottom_right = 17
+corner_radius_bottom_left = 17
+
+[sub_resource type="StyleBoxFlat" id="box_ChipEdge"]
+resource_local_to_scene = true
+bg_color = Color(0.231373, 0.254902, 0.313725, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="box_ChipFace"]
+resource_local_to_scene = true
+bg_color = Color(0.05098, 0.058824, 0.078431, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="FontVariation" id="font_jetbrains_mono_regular_0"]
+base_font = ExtResource("3")
+opentype_features = {1801810542: 0}
+spacing_glyph = 0
+
+[sub_resource type="StyleBoxFlat" id="box_StickEdge"]
+resource_local_to_scene = true
+bg_color = Color(0.356863, 0.380392, 0.439216, 1)
+corner_radius_top_left = 19
+corner_radius_top_right = 19
+corner_radius_bottom_right = 19
+corner_radius_bottom_left = 19
+
+[sub_resource type="StyleBoxFlat" id="box_StickFace"]
+resource_local_to_scene = true
+bg_color = Color(0.05098, 0.058824, 0.078431, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[node name="BH_Glyph" type="Control"]
+mouse_filter = 2
+script = ExtResource("1")
+metadata/bh = {"kind": "widget", "asset": "BH_Glyph"}
+
+[node name="Shapes" type="Control" parent="."]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "stack", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}}
+
+[node name="Key" type="Control" parent="Shapes"]
+unique_name_in_owner = true
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "left", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}, "sizes": {"h": 37, "min_w": 37}, "classes": ["cap-size", "key-size"]}
+
+[node name="KeyEdge" type="Panel" parent="Shapes/Key"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_KeyEdge")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "padding": [1, 1, 1, 4], "classes": ["cap-edge", "key-edge"]}
+
+[node name="KeyFace" type="Panel" parent="Shapes/Key/KeyEdge"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_KeyFace")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [1, 1, 1, 4], "fill": 0}, "padding": [9, 0, 9, 0], "classes": ["cap-face", "key-face"]}
+
+[node name="KeyText" type="Label" parent="Shapes/Key/KeyEdge/KeyFace"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_bold_0")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.078431, 0.086275, 0.109804, 1)
+text = "Enter"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "center", "v": "center", "pad": [9, 0, 9, 0], "fill": 0}, "ppem": 19, "line_height": 23, "spacing": 0, "font": {"family": "barlow", "weight": "bold", "size": 19, "spacing_em": 0}, "wrap": false, "break_words": false, "justify": "start", "classes": ["cap-text", "key-text"]}
+
+[node name="Pad" type="Control" parent="Shapes"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "left", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}, "sizes": {"w": 37, "h": 37}, "classes": ["cap-size", "round-size"]}
+
+[node name="PadEdge" type="Panel" parent="Shapes/Pad"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_PadEdge")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "padding": [2, 2, 2, 2], "classes": ["cap-edge", "pad-edge"]}
+
+[node name="PadFace" type="Panel" parent="Shapes/Pad/PadEdge"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_PadFace")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [2, 2, 2, 2], "fill": 0}, "padding": [0, 0, 0, 0], "classes": ["cap-face", "pad-face"]}
+
+[node name="PadText" type="Label" parent="Shapes/Pad/PadEdge/PadFace"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_bold_0")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "A"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "center", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 21, "line_height": 25, "spacing": 0, "font": {"family": "barlow", "weight": "bold", "size": 21, "spacing_em": 0}, "wrap": false, "break_words": false, "justify": "start", "classes": ["cap-text", "pad-text"]}
+
+[node name="Chip" type="Control" parent="Shapes"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "left", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}, "sizes": {"h": 37}, "classes": ["cap-size"]}
+
+[node name="ChipEdge" type="Panel" parent="Shapes/Chip"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_ChipEdge")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "padding": [2, 2, 2, 2], "classes": ["cap-edge", "chip-edge"]}
+
+[node name="ChipFace" type="Panel" parent="Shapes/Chip/ChipEdge"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_ChipFace")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [2, 2, 2, 2], "fill": 0}, "padding": [12, 0, 12, 0], "classes": ["cap-face", "chip-face"]}
+
+[node name="ChipText" type="Label" parent="Shapes/Chip/ChipEdge/ChipFace"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_jetbrains_mono_regular_0")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.811765, 0.827451, 0.862745, 1)
+text = "▲ ▼"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "center", "v": "center", "pad": [12, 0, 12, 0], "fill": 0}, "ppem": 18, "line_height": 24, "spacing": 0, "font": {"family": "jetbrains-mono", "weight": "regular", "size": 18, "spacing_em": 0.02}, "wrap": false, "break_words": false, "justify": "start", "classes": ["chip-text"]}
+
+[node name="Stick" type="Control" parent="Shapes"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+metadata/bh = {"kind": "size", "slot": {"h": "left", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}, "sizes": {"w": 37, "h": 37}, "classes": ["cap-size", "round-size"]}
+
+[node name="StickEdge" type="Panel" parent="Shapes/Stick"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_StickEdge")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [0, 0, 0, 0], "fill": 0}, "padding": [3, 3, 3, 3], "classes": ["cap-edge", "stick-edge"]}
+
+[node name="StickFace" type="Panel" parent="Shapes/Stick/StickEdge"]
+unique_name_in_owner = true
+theme_override_styles/panel = SubResource("box_StickFace")
+mouse_filter = 1
+metadata/bh = {"kind": "box", "slot": {"h": "fill", "v": "fill", "pad": [3, 3, 3, 3], "fill": 0}, "padding": [0, 0, 0, 0], "classes": ["cap-face", "stick-face"]}
+
+[node name="StickText" type="Label" parent="Shapes/Stick/StickEdge/StickFace"]
+unique_name_in_owner = true
+theme_override_fonts/font = SubResource("font_barlow_bold_0")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.811765, 0.827451, 0.862745, 1)
+text = "R"
+vertical_alignment = 0
+horizontal_alignment = 0
+mouse_filter = 2
+metadata/bh = {"kind": "text", "slot": {"h": "center", "v": "center", "pad": [0, 0, 0, 0], "fill": 0}, "ppem": 19, "line_height": 23, "spacing": 0, "font": {"family": "barlow", "weight": "bold", "size": 19, "spacing_em": 0}, "wrap": false, "break_words": false, "justify": "start", "classes": ["cap-text", "stick-text"]}
