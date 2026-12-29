@@ -2,11 +2,11 @@ extends RefCounted
 ## What the report screen's code does to the nodes of a generated scene: UMG's visibility, render
 ## opacity, size overrides, slots and hit tests, kept in the layout data the bhui runtime reads.
 
-const Layout := preload("res://addons/betahub/ui/runtime/bh_layout.gd")
-const Styler := preload("res://addons/betahub/ui/runtime/bh_styler.gd")
+const BHLayout := preload("res://addons/betahub/ui/runtime/bh_layout.gd")
+const BHStyler := preload("res://addons/betahub/ui/runtime/bh_styler.gd")
 
 ## UMG's visibilities: shown, hidden (keeps its space), collapsed (takes none).
-enum Vis { SHOWN, HIDDEN, COLLAPSED }
+enum BHVis { SHOWN, HIDDEN, COLLAPSED }
 
 const META_HIDDEN := "hidden"
 const META_OPACITY := "opacity"
@@ -21,59 +21,59 @@ const TOKEN_ERR := "--bh-err"
 
 ## The colours of a theme: a built-in theme's name, or a dictionary of --bh-* tokens.
 static func tokens_of(theme: Variant) -> Dictionary:
-	return Styler.table()["themes"][theme] if theme is String else theme
+	return BHStyler.table()["themes"][theme] if theme is String else theme
 
 
 static func token_color(theme: Variant, token: String) -> Color:
 	return Color.html(tokens_of(theme)[token])
 
 
-static func set_visibility(node: Control, vis: Vis) -> void:
-	node.visible = vis != Vis.COLLAPSED
-	Layout.data(node)[META_HIDDEN] = vis == Vis.HIDDEN
+static func set_visibility(node: Control, vis: BHVis) -> void:
+	node.visible = vis != BHVis.COLLAPSED
+	BHLayout.data(node)[META_HIDDEN] = vis == BHVis.HIDDEN
 
 
 ## Shown, or collapsed.
 static func show(node: Control, shown: bool) -> void:
-	set_visibility(node, Vis.SHOWN if shown else Vis.COLLAPSED)
+	set_visibility(node, BHVis.SHOWN if shown else BHVis.COLLAPSED)
 
 
 static func is_shown(node: Control) -> bool:
-	return node.is_visible_in_tree() and not Layout.data(node).get(META_HIDDEN, false)
+	return node.is_visible_in_tree() and not BHLayout.data(node).get(META_HIDDEN, false)
 
 
 static func set_opacity(node: Control, opacity: float) -> void:
-	Layout.data(node)[META_OPACITY] = opacity
+	BHLayout.data(node)[META_OPACITY] = opacity
 
 
 ## A size box's override: "w" or "h".
 static func set_size_override(node: Control, axis: String, value: float) -> void:
-	var d := Layout.data(node)
+	var d := BHLayout.data(node)
 	var sizes: Dictionary = d.get(META_SIZES, {})
 	sizes[axis] = value
 	d[META_SIZES] = sizes
 
 
 static func size_override(node: Control, axis: String) -> float:
-	return float(Layout.data(node).get(META_SIZES, {}).get(axis, 0.0))
+	return float(BHLayout.data(node).get(META_SIZES, {}).get(axis, 0.0))
 
 
 ## An image's brush size (its desired size).
 static func set_image_size(node: Control, size: Vector2) -> void:
-	Layout.data(node)[META_SIZE] = [size.x, size.y]
+	BHLayout.data(node)[META_SIZE] = [size.x, size.y]
 
 
 ## The slot a node added by code sits in; what is not given keeps UMG's default.
 static func set_slot(node: Control, slot: Dictionary) -> void:
-	Layout.data(node)[META_SLOT] = slot
+	BHLayout.data(node)[META_SLOT] = slot
 
 
 static func set_class(node: Control, cls: String, on: bool) -> void:
-	Styler.set_class(node, cls, on)
+	BHStyler.set_class(node, cls, on)
 
 
 static func has_class(node: Control, cls: String) -> bool:
-	return (node.get_meta(Styler.META_STATES, PackedStringArray()) as PackedStringArray).has(cls)
+	return (node.get_meta(BHStyler.META_STATES, PackedStringArray()) as PackedStringArray).has(cls)
 
 
 ## Whether a point in viewport coordinates is over the node as it is drawn now.
@@ -88,7 +88,7 @@ static func is_under(node: Control, viewport_position: Vector2) -> bool:
 static func spacer(fill: float) -> Control:
 	var gap := Control.new()
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gap.set_meta(Layout.META, {"kind": "space", "size": [0, 0], "slot": {"fill": fill}})
+	gap.set_meta(BHLayout.META, {"kind": "space", "size": [0, 0], "slot": {"fill": fill}})
 	return gap
 
 
@@ -96,7 +96,7 @@ static func spacer(fill: float) -> Control:
 static func row_box() -> Control:
 	var row := Control.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.set_meta(Layout.META, {"kind": "row"})
+	row.set_meta(BHLayout.META, {"kind": "row"})
 	return row
 
 

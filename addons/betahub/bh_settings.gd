@@ -4,7 +4,7 @@ extends RefCounted
 
 const PREFIX := "betahub/"
 
-enum MediaUploadMode {
+enum BHMediaUploadMode {
 	## Confirm as soon as the draft exists; uploads and the publish finish in the background.
 	UPLOAD_IN_BACKGROUND,
 	## Keep the player on the form until the attachments are uploaded.
@@ -17,7 +17,7 @@ const DEMO_PROJECT_TOKEN := "tkn-15e6fbc1470613d5cfd2199edbde52157379b8c6dcd3654
 const DEFAULT_THEME := "Dark"
 const SHORTCUT_KEY := "shortcut_key"
 const CUSTOM_THEME := "Custom"
-const ThemeRecipe := preload("report/bh_theme.gd")
+const BHThemeRecipe := preload("report/bh_theme.gd")
 
 var api_endpoint := DEFAULT_API_ENDPOINT
 var project_id := DEMO_PROJECT_ID
@@ -27,7 +27,7 @@ var enable_shortcut := true
 var shortcut_key := KEY_F12
 var max_recorded_frames := 30
 var max_recording_duration := 60
-var media_upload_mode := MediaUploadMode.UPLOAD_IN_BACKGROUND
+var media_upload_mode := BHMediaUploadMode.UPLOAD_IN_BACKGROUND
 ## A built-in theme's name (bh_styles.json), CUSTOM_THEME for the studio theme below, or a
 ## dictionary of --bh-* tokens.
 var theme: Variant = DEFAULT_THEME
@@ -91,7 +91,7 @@ static func runtime_value(key: String, value: Variant) -> Variant:
 ## The form's theme: a built-in theme's name, or the studio theme's tokens.
 func resolved_theme() -> Variant:
 	if theme is String and theme == CUSTOM_THEME:
-		return ThemeRecipe.derive(custom_theme_accent, custom_theme_tint, custom_theme_dark, custom_theme_radius)
+		return BHThemeRecipe.derive(custom_theme_accent, custom_theme_tint, custom_theme_dark, custom_theme_radius)
 	return theme
 
 

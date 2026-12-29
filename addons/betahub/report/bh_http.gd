@@ -9,7 +9,7 @@ const CRLF := "\r\n"
 
 
 ## One response: ok when the request reached the server and got an answer at all.
-class Response:
+class BHResponse:
 	var ok := false
 	var code := 0
 	var body := PackedByteArray()
@@ -33,15 +33,15 @@ class Response:
 		return parser.data if parser.data is Dictionary else null
 
 
-## Sends requests; on_done(Response) runs on the main thread.
-class Transport:
+## Sends requests; on_done(BHResponse) runs on the main thread.
+class BHTransport:
 	func send(_method: HTTPClient.Method, _url: String, _headers: PackedStringArray, _body: PackedByteArray,
 			_timeout_seconds: float, _on_done: Callable) -> void:
 		assert(false, "BetaHub: a transport must implement send")
 
 
 ## Godot's HTTPRequest, one node per request under the tree's root, on its own thread.
-class NodeTransport extends Transport:
+class BHNodeTransport extends BHTransport:
 	func send(method: HTTPClient.Method, url: String, headers: PackedStringArray, body: PackedByteArray,
 			timeout_seconds: float, on_done: Callable) -> void:
 		var tree := Engine.get_main_loop() as SceneTree
@@ -51,15 +51,15 @@ class NodeTransport extends Transport:
 		tree.root.add_child(request)
 		request.request_completed.connect(func(result: int, code: int, _response_headers: PackedStringArray, response_body: PackedByteArray) -> void:
 			request.queue_free()
-			on_done.call(Response.new(result == HTTPRequest.RESULT_SUCCESS, code, response_body)))
+			on_done.call(BHResponse.new(result == HTTPRequest.RESULT_SUCCESS, code, response_body)))
 		var error := request.request_raw(url, headers, method, body)
 		if error != OK:
 			request.queue_free()
-			on_done.call(Response.new())
+			on_done.call(BHResponse.new())
 
 
 ## A multipart/form-data body, as the BetaHub form endpoints take it.
-class Form:
+class BHForm:
 	var boundary: String
 	var data := PackedByteArray()
 

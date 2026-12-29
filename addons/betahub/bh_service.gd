@@ -3,12 +3,13 @@ extends Node
 ## form on its shortcut (or when the game calls open_report_form), takes the screenshot under it,
 ## and keeps reports alive until they reach BetaHub. Unreal's UBH_BackgroundService and UBH_Manager.
 
-const Settings := preload("bh_settings.gd")
-const ReportScreen := preload("report/bh_report_screen.gd")
-const Toast := preload("report/bh_upload_toast.gd")
-const HttpIssueClient := preload("report/bh_http_issue_client.gd")
-const ProjectLimits := preload("report/bh_project_limits.gd")
-const GameRecorder := preload("recording/bh_game_recorder.gd")
+const BHSettings := preload("bh_settings.gd")
+const BHReportScreen := preload("report/bh_report_screen.gd")
+const BHToast := preload("report/bh_upload_toast.gd")
+const BHHttpIssueClient := preload("report/bh_http_issue_client.gd")
+const BHReportSubmission := preload("report/bh_report_submission.gd")
+const BHProjectLimits := preload("report/bh_project_limits.gd")
+const BHGameRecorder := preload("recording/bh_game_recorder.gd")
 
 const SCREENSHOT_DIR := "user://betahub/screenshots"
 const SCREENSHOT_NAME := "BH_Screenshot_%08x.jpg"
@@ -21,27 +22,27 @@ signal report_started(submission: RefCounted)
 signal report_form_opened(form: Control)
 signal report_form_closed
 
-var settings: Settings
+var settings: BHSettings
 ## The game's own data for a bug report: (report_type, description) -> {field key: value}.
 ## Multi-select fields take an Array. Unset: none.
 var custom_fields := Callable()
 ## Whether the sent screen asks for an email: (settings_default) -> bool. Unset: the setting.
 var asks_for_email := Callable()
 ## The gameplay recorder: the last minute of play, sent with a bug report (see bh_game_recorder.gd).
-var recorder: GameRecorder
+var recorder: BHGameRecorder
 
-var _logger: LogCapture
+var _logger: BHLogCapture
 var _layer: CanvasLayer
-var _form: ReportScreen
+var _form: BHReportScreen
 var _screenshot_path := ""
 ## Screenshots this service took that may still be on disk.
 var _screenshots := PackedStringArray()
 var _submissions: Array = []
-var _limits := ProjectLimits.new()
+var _limits := BHProjectLimits.new()
 
 
 ## The game's messages, warnings and errors, as lines of text. Loggers are called from any thread.
-class LogCapture extends Logger:
+class BHLogCapture extends Logger:
 	const ERROR_TYPE_NAMES := ["Error", "Warning", "Script error", "Shader error"]
 	var _text := ""
 	var _mutex := Mutex.new()
@@ -80,10 +81,10 @@ class LogCapture extends Logger:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	settings = Settings.from_project_settings()
-	_logger = LogCapture.new(MAX_LOG_CHARS)
+	settings = BHSettings.from_project_settings()
+	_logger = BHLogCapture.new(MAX_LOG_CHARS)
 	OS.add_logger(_logger)
-	recorder = GameRecorder.new()
+	recorder = BHGameRecorder.new()
 	recorder.name = "GameRecorder"
 	add_child(recorder)
 	if recorder.is_available():
@@ -91,6 +92,9 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_submissions.clear()
+	BHReportSubmission.release_all()
+	_delete_unused_screenshots()
 	if _logger != null:
 		OS.remove_logger(_logger)
 		_logger = null
@@ -125,7 +129,7 @@ func open_report_form() -> Control:
 		_layer.layer = settings.report_form_layer
 		_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 		add_child(_layer)
-	_form = ReportScreen.new()
+	_form = BHReportScreen.new()
 	_form.custom_fields = custom_fields
 	_form.asks_for_email = asks_for_email
 	_form.submission_started.connect(_keep_submission)
@@ -136,7 +140,7 @@ func open_report_form() -> Control:
 	_layer.add_child(_form)
 	if settings.project_id != "" and settings.project_token != "":
 		var form := _form
-		_limits.refresh(HttpIssueClient.ApiTarget.from_settings(settings), func(m: ProjectLimits.Minimums) -> void:
+		_limits.refresh(BHHttpIssueClient.BHApiTarget.from_settings(settings), func(m: BHProjectLimits.BHMinimums) -> void:
 			if is_instance_valid(form):
 				form.set_description_minimums(m.bug, m.suggestion))
 	report_form_opened.emit(_form)
@@ -159,7 +163,7 @@ func _capture_screenshot() -> void:
 	_delete_unused_screenshots()
 	_screenshot_path = ""
 	# An earlier report's upload toast is in the last frame: hide it and draw the game again.
-	var toasts := get_tree().get_nodes_in_group(Toast.GROUP).filter(func(t: Node) -> bool: return t.visible)
+	var toasts := get_tree().get_nodes_in_group(BHToast.GROUP).filter(func(t: Node) -> bool: return t.visible)
 	if not toasts.is_empty():
 		for t: CanvasItem in toasts:
 			t.hide()

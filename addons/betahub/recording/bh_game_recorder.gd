@@ -6,7 +6,7 @@ extends Node
 ##
 ## Needs a RenderingDevice (Forward+ or Mobile) and ffmpeg (bh_ffmpeg.gd), and for now Windows.
 
-const Ffmpeg := preload("bh_ffmpeg.gd")
+const BHFfmpeg := preload("bh_ffmpeg.gd")
 
 const RECORDING_DIR := "user://betahub/recording"
 const SEGMENTS_DIR := "user://betahub/recording/segments"
@@ -76,7 +76,7 @@ var _encoder_started_at := 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_ffmpeg = Ffmpeg.find()
+	_ffmpeg = BHFfmpeg.find()
 	_remove_old_segments_from_before()
 
 
@@ -104,7 +104,7 @@ func start_recording(fps: int, seconds: int) -> void:
 	if _recording or not is_available():
 		return
 	_fps = maxi(1, fps)
-	_seconds = maxi(Ffmpeg.SEGMENT_SECONDS, seconds)
+	_seconds = maxi(BHFfmpeg.SEGMENT_SECONDS, seconds)
 	_recording = true
 	_next_capture = 0.0
 	_next_trim = _now() + TRIM_INTERVAL_SECONDS
@@ -123,7 +123,7 @@ func stop_recording() -> void:
 func _frame_texture() -> Texture2D:
 	var frame := get_viewport().get_texture()
 	var size := Vector2i(frame.get_size())
-	var video := Ffmpeg.video_size(size, MAX_VIDEO_SIZE)
+	var video := BHFfmpeg.video_size(size, MAX_VIDEO_SIZE)
 	if video == size:
 		if _scaler != null:
 			_scaler.queue_free()
@@ -165,7 +165,7 @@ func save_recording() -> String:
 	var output := ProjectSettings.globalize_path(RECORDING_DIR).path_join(
 			MERGED_NAME % [Time.get_datetime_string_from_system().replace(":", "").replace("-", ""), randi()])
 	var log := []
-	var exit_code := OS.execute(_ffmpeg, Ffmpeg.merge_arguments(concat_path, output), log, true)
+	var exit_code := OS.execute(_ffmpeg, BHFfmpeg.merge_arguments(concat_path, output), log, true)
 	DirAccess.remove_absolute(concat_path)
 	if exit_code != 0 or not FileAccess.file_exists(output):
 		push_error("BetaHub: ffmpeg could not join the recording (exit %d): %s" % [exit_code, "".join(PackedStringArray(log))])
@@ -253,7 +253,7 @@ static func _swap_red_blue(image: Image) -> Image:
 
 func _start_encoder() -> bool:
 	if not _encoder_picked:
-		_encoder = Ffmpeg.pick_encoder(_ffmpeg)
+		_encoder = BHFfmpeg.pick_encoder(_ffmpeg)
 		_encoder_picked = true
 		if _encoder.is_empty():
 			push_error("BetaHub: ffmpeg at %s has no H.264 encoder that works here; no gameplay recording." % _ffmpeg)
@@ -262,8 +262,8 @@ func _start_encoder() -> bool:
 	if _encoder.is_empty():
 		return false
 	DirAccess.make_dir_recursive_absolute(SEGMENTS_DIR)
-	var video := Ffmpeg.video_size(_frame_size, MAX_VIDEO_SIZE)
-	var args := Ffmpeg.record_arguments(_frame_size.x, _frame_size.y, _pixel_format, _fps, _encoder, video,
+	var video := BHFfmpeg.video_size(_frame_size, MAX_VIDEO_SIZE)
+	var args := BHFfmpeg.record_arguments(_frame_size.x, _frame_size.y, _pixel_format, _fps, _encoder, video,
 			ProjectSettings.globalize_path(SEGMENTS_DIR), _next_segment_number())
 	_ffmpeg_process = OS.execute_with_pipe(_ffmpeg, args, false)
 	if _ffmpeg_process.is_empty():
@@ -360,7 +360,7 @@ func _next_segment_number() -> int:
 func _trim_segments() -> void:
 	var segments := _segments()
 	@warning_ignore("integer_division")
-	var keep := _seconds / Ffmpeg.SEGMENT_SECONDS + 1
+	var keep := _seconds / BHFfmpeg.SEGMENT_SECONDS + 1
 	for i in maxi(0, segments.size() - keep):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SEGMENTS_DIR).path_join(segments[i]))
 

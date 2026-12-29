@@ -7,9 +7,9 @@ extends SceneTree
 ## Writes DIR/<state>.png (transparent where the game would be, as Unreal's renders).
 
 const Harness := preload("screen_harness.gd")
-const Model := preload("res://addons/betahub/report/bh_report_model.gd")
-const Toast := preload("res://addons/betahub/report/bh_upload_toast.gd")
-const Submission := preload("res://addons/betahub/report/bh_report_submission.gd")
+const BHModel := preload("res://addons/betahub/report/bh_report_model.gd")
+const BHToast := preload("res://addons/betahub/report/bh_upload_toast.gd")
+const BHSubmission := preload("res://addons/betahub/report/bh_report_submission.gd")
 
 const LONG_LOG_LINES := 90
 const SECONDS_PER_MINUTE := 60
@@ -179,8 +179,8 @@ func _renders() -> void:
 	await s.close()
 
 	# The toast over the running game: uploading, then failed.
-	var submission := Submission.new()
-	var toast := Toast.new()
+	var submission := BHSubmission.new()
+	var toast := BHToast.new()
 	toast.observe(submission, "Dark")
 	_viewport.add_child(toast)
 	await render("toast-uploading")

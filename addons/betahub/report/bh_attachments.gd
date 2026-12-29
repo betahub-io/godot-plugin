@@ -3,7 +3,7 @@ extends RefCounted
 ## left included. A port of Unreal's BH_ReportAttachment.
 
 ## What an attachment is, which decides how it is previewed and where it is uploaded.
-enum Kind {
+enum BHKind {
 	IMAGE,
 	CLIP,
 	LOG,
@@ -22,14 +22,14 @@ const BYTES_PER_MIB := 1024 * 1024
 
 
 ## One item the player can send along with a report: a row in the report form.
-class Attachment:
+class BHAttachment:
 	## Stable identifier, unique within a report.
 	var id := ""
 	## Row name, e.g. "Screenshot".
 	var name := ""
 	## Row detail, e.g. "this frame" or a file size.
 	var meta := ""
-	var kind := Kind.FILE
+	var kind := BHKind.FILE
 	var included_by_default := true
 	## File to upload. Empty for the gameplay recording until it is saved at send time.
 	var file_path := ""
@@ -40,13 +40,13 @@ class Attachment:
 	## The file's name on BetaHub; the uploaded file's own name when empty.
 	var upload_name := ""
 
-	func _init(p_id := "", p_name := "", p_kind := Kind.FILE) -> void:
+	func _init(p_id := "", p_name := "", p_kind := BHKind.FILE) -> void:
 		id = p_id
 		name = p_name
 		kind = p_kind
 
-	func copy() -> Attachment:
-		var a := Attachment.new(id, name, kind)
+	func copy() -> BHAttachment:
+		var a := BHAttachment.new(id, name, kind)
 		a.meta = meta
 		a.included_by_default = included_by_default
 		a.file_path = file_path
@@ -58,21 +58,21 @@ class Attachment:
 
 ## The attachments offered with one report, in display order, and which of them the player has
 ## left included. Adding an id that is already present keeps the first.
-class AttachmentSet:
-	var _items: Array[Attachment] = []
+class BHAttachmentSet:
+	var _items: Array[BHAttachment] = []
 	var _excluded := {}
 
-	func add(a: Attachment) -> void:
+	func add(a: BHAttachment) -> void:
 		if find(a.id) != null:
 			return
 		_items.append(a)
 		if not a.included_by_default:
 			_excluded[a.id] = true
 
-	func items() -> Array[Attachment]:
+	func items() -> Array[BHAttachment]:
 		return _items
 
-	func find(id: String) -> Attachment:
+	func find(id: String) -> BHAttachment:
 		for a in _items:
 			if a.id == id:
 				return a
@@ -99,8 +99,8 @@ class AttachmentSet:
 		return included().size()
 
 	## The included attachments, in display order.
-	func included() -> Array[Attachment]:
-		return _items.filter(func(a: Attachment) -> bool: return not _excluded.has(a.id))
+	func included() -> Array[BHAttachment]:
+		return _items.filter(func(a: BHAttachment) -> bool: return not _excluded.has(a.id))
 
 
 ## "1.2 MB", "340 KB" or "12 B", as the form shows sizes.

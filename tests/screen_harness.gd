@@ -2,10 +2,10 @@ extends RefCounted
 ## The report screen driven the way a player drives it: key, pad and mouse events through the
 ## viewport, then what the nodes show. Unreal's BH_ScreenTest::FScreen.
 
-const ReportScreen := preload("res://addons/betahub/report/bh_report_screen.gd")
-const Settings := preload("res://addons/betahub/bh_settings.gd")
-const Layout := preload("res://addons/betahub/ui/runtime/bh_layout.gd")
-const View := preload("res://addons/betahub/report/bh_view.gd")
+const BHReportScreen := preload("res://addons/betahub/report/bh_report_screen.gd")
+const BHSettings := preload("res://addons/betahub/bh_settings.gd")
+const BHLayout := preload("res://addons/betahub/ui/runtime/bh_layout.gd")
+const BHView := preload("res://addons/betahub/report/bh_view.gd")
 
 const DEFAULT_LOG := "LogTemp: Display: started\nLogTemp: Warning: slow frame\nLogTemp: Error: sword lost\n"
 const SHOT_SIZE := 64
@@ -26,9 +26,9 @@ class OpenOptions:
 
 
 var tree: SceneTree
-var screen: ReportScreen
+var screen: BHReportScreen
 var holder: Node
-var settings: Settings
+var settings: BHSettings
 
 
 func _init(p_tree: SceneTree) -> void:
@@ -37,12 +37,12 @@ func _init(p_tree: SceneTree) -> void:
 
 ## Opens the form under parent (the tree's root when null), as the game would.
 func open(options := OpenOptions.new(), parent: Node = null) -> void:
-	settings = Settings.new()
+	settings = BHSettings.new()
 	settings.require_terms_acceptance = options.terms_required
 	if options.configure.is_valid():
 		options.configure.call(settings)
 	var shot := options.screenshot if options.screenshot != "" else write_screenshot()
-	screen = ReportScreen.new()
+	screen = BHReportScreen.new()
 	if options.description != "":
 		(screen.n("DescriptionInput") as TextEdit).text = options.description
 	screen.setup(settings, options.recorder, shot, options.log, true)
@@ -143,7 +143,7 @@ func text(node_name: String) -> String:
 
 
 func shown(node_name: String) -> bool:
-	return View.is_shown(node(node_name))
+	return BHView.is_shown(node(node_name))
 
 
 func children(node_name: String) -> int:
@@ -162,7 +162,7 @@ func prompts(right: bool) -> PackedStringArray:
 
 
 func prompt_opacity(right: bool, index: int) -> float:
-	return float(Layout.data(prompt(right, index)).get("opacity", 1.0))
+	return float(BHLayout.data(prompt(right, index)).get("opacity", 1.0))
 
 
 func click_prompt(right: bool, index: int) -> void:
@@ -179,7 +179,7 @@ func rows() -> Array[Control]:
 
 static func _collect_rows(n: Node, out: Array[Control]) -> void:
 	for c in n.get_children():
-		if Layout.data(c).get("asset", "") == "BH_AttachmentRow":
+		if BHLayout.data(c).get("asset", "") == "BH_AttachmentRow":
 			out.append(c)
 		else:
 			_collect_rows(c, out)
@@ -190,7 +190,7 @@ func row_text(index: int, node_name: String) -> String:
 
 
 func row_checked(index: int) -> bool:
-	return View.has_class(rows()[index].get_node("%CheckBox"), "check--on")
+	return BHView.has_class(rows()[index].get_node("%CheckBox"), "check--on")
 
 
 func tab(preview: bool) -> Control:

@@ -3,10 +3,10 @@ extends RefCounted
 ## Each binds the named nodes of its scene and switches the stylesheet's runtime classes. A port of
 ## Unreal's BH_ReportWidgets. Mouse input reaches them through the report screen's hit tests.
 
-const Model := preload("bh_report_model.gd")
-const Glyphs := preload("bh_input_glyphs.gd")
-const View := preload("bh_view.gd")
-const Styler := preload("res://addons/betahub/ui/runtime/bh_styler.gd")
+const BHModel := preload("bh_report_model.gd")
+const BHGlyphs := preload("bh_input_glyphs.gd")
+const BHView := preload("bh_view.gd")
+const BHStyler := preload("res://addons/betahub/ui/runtime/bh_styler.gd")
 const GLYPH_SCENE := preload("res://addons/betahub/ui/generated/BH_Glyph.tscn")
 const PROMPT_SCENE := preload("res://addons/betahub/ui/generated/BH_PromptItem.tscn")
 const ROW_SCENE := preload("res://addons/betahub/ui/generated/BH_AttachmentRow.tscn")
@@ -26,7 +26,7 @@ const FULL_TURN_DEGREES := 360.0
 
 
 ## Base of the generated widgets: the instantiated scene, its theme and runtime classes.
-class Styled:
+class BHStyled:
 	var root: Control
 
 	func _init(scene: PackedScene) -> void:
@@ -36,33 +36,33 @@ class Styled:
 		return root.get_node("%" + node_name)
 
 	func set_theme(theme: Variant) -> void:
-		Styler.set_theme(root, theme)
+		BHStyler.set_theme(root, theme)
 
 	func set_class(n: Control, cls: String, on: bool) -> void:
-		View.set_class(n, cls, on)
+		BHView.set_class(n, cls, on)
 
 
 ## One button glyph: a key, a pad face button, the d-pad chip or a thumbstick.
-class Glyph extends Styled:
+class BHGlyph extends BHStyled:
 	var _pad_variant := ""
 
 	func _init() -> void:
 		super(GLYPH_SCENE)
 
-	func show_glyph(g: Glyphs.Glyph) -> void:
-		View.show(node("Key"), g.shape == Glyphs.Shape.KEY)
-		View.show(node("Pad"), g.shape == Glyphs.Shape.PAD)
-		View.show(node("Chip"), g.shape == Glyphs.Shape.DPAD)
-		View.show(node("Stick"), g.shape == Glyphs.Shape.STICK)
+	func show_glyph(g: BHGlyphs.BHGlyph) -> void:
+		BHView.show(node("Key"), g.shape == BHGlyphs.BHShape.KEY)
+		BHView.show(node("Pad"), g.shape == BHGlyphs.BHShape.PAD)
+		BHView.show(node("Chip"), g.shape == BHGlyphs.BHShape.DPAD)
+		BHView.show(node("Stick"), g.shape == BHGlyphs.BHShape.STICK)
 		match g.shape:
-			Glyphs.Shape.KEY:
+			BHGlyphs.BHShape.KEY:
 				(node("KeyText") as Label).text = g.text
 				set_class(node("KeyText"), "key-text--symbol", g.symbol)
-			Glyphs.Shape.DPAD:
+			BHGlyphs.BHShape.DPAD:
 				(node("ChipText") as Label).text = g.text
-			Glyphs.Shape.STICK:
+			BHGlyphs.BHShape.STICK:
 				(node("StickText") as Label).text = g.text
-			Glyphs.Shape.PAD:
+			BHGlyphs.BHShape.PAD:
 				(node("PadText") as Label).text = g.text
 				if g.variant != _pad_variant:
 					_set_pad_variant(_pad_variant, false)
@@ -70,12 +70,12 @@ class Glyph extends Styled:
 					_pad_variant = g.variant
 
 	## Glyph widgets for an action, added to a row built for them.
-	static func add_to(box: Control, action: Model.Action, glyph_set: Glyphs.GlyphSet, gap := 0.0) -> void:
-		var caps := Glyphs.glyphs_for(action, glyph_set)
+	static func add_to(box: Control, action: BHModel.BHAction, glyph_set: BHGlyphs.BHGlyphSet, gap := 0.0) -> void:
+		var caps := BHGlyphs.glyphs_for(action, glyph_set)
 		for i in caps.size():
-			var glyph := Glyph.new()
+			var glyph := BHGlyph.new()
 			glyph.show_glyph(caps[i])
-			View.set_slot(glyph.root, {"h": "fill", "v": "center", "pad": [0, 0, gap if i + 1 < caps.size() else 0.0, 0], "fill": 0})
+			BHView.set_slot(glyph.root, {"h": "fill", "v": "center", "pad": [0, 0, gap if i + 1 < caps.size() else 0.0, 0], "fill": 0})
 			box.add_child(glyph.root)
 
 	func _set_pad_variant(variant: String, on: bool) -> void:
@@ -93,8 +93,8 @@ class Glyph extends Styled:
 
 
 ## One prompt of the prompt bar: glyphs and a label; clicking it acts like its button.
-class PromptItem extends Styled:
-	var action := Model.Action.CONFIRM
+class BHPromptItem extends BHStyled:
+	var action := BHModel.BHAction.CONFIRM
 	var clickable := false
 	## A greyed-out Send still answers a click, so the form can say why it cannot send.
 	var click_says_why := false
@@ -110,28 +110,28 @@ class PromptItem extends Styled:
 
 	func set_theme(theme: Variant) -> void:
 		super(theme)
-		_arc = View.token_color(theme, View.TOKEN_ACCENT)
-		_track = View.token_color(theme, View.TOKEN_LINE)
+		_arc = BHView.token_color(theme, BHView.TOKEN_ACCENT)
+		_track = BHView.token_color(theme, BHView.TOKEN_LINE)
 
-	func show_prompt(prompt: Model.Prompt, glyph_set: Glyphs.GlyphSet) -> void:
+	func show_prompt(prompt: BHModel.BHPrompt, glyph_set: BHGlyphs.BHGlyphSet) -> void:
 		action = prompt.action
 		busy = prompt.busy
 		# Move only names the arrow keys: clicking it would do nothing, so it does not look clickable.
-		clickable = not prompt.disabled and not prompt.busy and prompt.action != Model.Action.MOVE
-		click_says_why = prompt.disabled and not prompt.busy and prompt.action == Model.Action.SEND
+		clickable = not prompt.disabled and not prompt.busy and prompt.action != BHModel.BHAction.MOVE
+		click_says_why = prompt.disabled and not prompt.busy and prompt.action == BHModel.BHAction.SEND
 		(node("Label") as Label).text = prompt.label
 		set_class(node("Label"), "prompt-label--primary", prompt.primary)
-		View.set_opacity(root, DISABLED_PROMPT_OPACITY if prompt.disabled else 1.0)
-		View.show(node("Spinner"), busy)
+		BHView.set_opacity(root, DISABLED_PROMPT_OPACITY if prompt.disabled else 1.0)
+		BHView.show(node("Spinner"), busy)
 		if not clickable:
 			set_class(node("Prompt"), "prompt--hover", false)
 		var new_key := "" if busy else "%d/%d" % [glyph_set, action]
 		if new_key == _glyph_key:
 			return
 		_glyph_key = new_key
-		View.clear_children(node("Glyphs"))
+		BHView.clear_children(node("Glyphs"))
 		if not busy:
-			Glyph.add_to(node("Glyphs"), action, glyph_set, CHORD_GAP)
+			BHGlyph.add_to(node("Glyphs"), action, glyph_set, CHORD_GAP)
 
 	func set_hover(on: bool) -> void:
 		set_class(node("Prompt"), "prompt--hover", on and clickable)
@@ -147,14 +147,14 @@ class PromptItem extends Styled:
 
 	func _draw_spinner() -> void:
 		if busy:
-			View.draw_arc(node("Spinner"), SPINNER_SWEEP, _spin_degrees, _arc, _track)
+			BHView.draw_arc(node("Spinner"), SPINNER_SWEEP, _spin_degrees, _arc, _track)
 
 
 ## A settings-style row: an attachment with its state.
-class AttachmentRow extends Styled:
+class BHAttachmentRow extends BHStyled:
 	var interactive := true
 	var _two_columns := false
-	var _tone := Model.Tone.ACCENT
+	var _tone := BHModel.BHTone.ACCENT
 
 	func _init() -> void:
 		super(ROW_SCENE)
@@ -162,9 +162,9 @@ class AttachmentRow extends Styled:
 	func set_texts(row_name: String, meta: String) -> void:
 		(node("Name") as Label).text = row_name
 		(node("Meta") as Label).text = meta
-		View.show(node("Meta"), meta != "" and not _two_columns)
+		BHView.show(node("Meta"), meta != "" and not _two_columns)
 
-	func set_value(value: Model.RowValue) -> void:
+	func set_value(value: BHModel.BHRowValue) -> void:
 		(node("Value") as Label).text = value.text
 		if value.tone != _tone:
 			var old := _tone_class(_tone)
@@ -175,9 +175,9 @@ class AttachmentRow extends Styled:
 				set_class(node("Value"), new, true)
 			_tone = value.tone
 		var bar := value.progress >= 0.0
-		View.show(node("Mini"), bar)
+		BHView.show(node("Mini"), bar)
 		if bar:
-			View.set_size_override(node("MiniFill"), "w", MINI_BAR_WIDTH * clampf(value.progress, 0.0, 1.0))
+			BHView.set_size_override(node("MiniFill"), "w", MINI_BAR_WIDTH * clampf(value.progress, 0.0, 1.0))
 
 	func set_focused(focused: bool) -> void:
 		set_class(node("Row"), "row--focused", focused)
@@ -193,7 +193,7 @@ class AttachmentRow extends Styled:
 		_two_columns = two
 		set_class(node("Name"), "row-name--two", two)
 		set_class(node("Value"), "row-value--two", two)
-		View.show(node("Meta"), (node("Meta") as Label).text != "" and not two)
+		BHView.show(node("Meta"), (node("Meta") as Label).text != "" and not two)
 
 	func set_interactive(on: bool) -> void:
 		interactive = on
@@ -204,41 +204,41 @@ class AttachmentRow extends Styled:
 	## The pointer at a viewport position, or off the row.
 	func update_hover(pointer: Vector2, over: bool) -> void:
 		set_class(node("Row"), "row--hover", over and interactive)
-		set_class(node("CheckBox"), "check--hover", over and interactive and View.is_under(node("Check"), pointer))
+		set_class(node("CheckBox"), "check--hover", over and interactive and BHView.is_under(node("Check"), pointer))
 
 	func is_under(pointer: Vector2) -> bool:
-		return View.is_under(node("Row"), pointer)
+		return BHView.is_under(node("Row"), pointer)
 
 	func is_on_check(pointer: Vector2) -> bool:
-		return View.is_under(node("Check"), pointer)
+		return BHView.is_under(node("Check"), pointer)
 
-	static func _tone_class(tone: Model.Tone) -> String:
+	static func _tone_class(tone: BHModel.BHTone) -> String:
 		match tone:
-			Model.Tone.MUTED:
+			BHModel.BHTone.MUTED:
 				return "value--muted"
-			Model.Tone.OK:
+			BHModel.BHTone.OK:
 				return "value--ok"
-			Model.Tone.WARN:
+			BHModel.BHTone.WARN:
 				return "value--warn"
-			Model.Tone.ERR:
+			BHModel.BHTone.ERR:
 				return "value--err"
 		return ""
 
 
 ## The report and attachments tabs, with the keys that switch them.
-class Tabs extends Styled:
+class BHTabs extends BHStyled:
 	var _keys_built := false
-	var _key_set := Glyphs.GlyphSet.KEYBOARD
+	var _key_set := BHGlyphs.BHGlyphSet.KEYBOARD
 
 	func _init() -> void:
 		super(TABS_SCENE)
 
 	## The open tab, the report tab's label, how many attachments go along, and whose keys to
 	## show: 1 and 2 in the tabs on a keyboard, the shoulder buttons either side on a pad.
-	func show_tabs(open: Model.Tab, report_label: String, included_count: int, glyph_set: Glyphs.GlyphSet) -> void:
+	func show_tabs(open: BHModel.BHTab, report_label: String, included_count: int, glyph_set: BHGlyphs.BHGlyphSet) -> void:
 		(node("ReportText") as Label).text = report_label
 		(node("AttachmentsCount") as Label).text = str(included_count)
-		var report := open == Model.Tab.REPORT
+		var report := open == BHModel.BHTab.REPORT
 		set_class(node("ReportText"), "tab-text--on", report)
 		set_class(node("ReportMark"), "tab-mark--on", report)
 		set_class(node("AttachmentsText"), "tab-text--on", not report)
@@ -247,36 +247,36 @@ class Tabs extends Styled:
 		set_class(node("AttachmentsCount"), "tab-badge-text--on", not report)
 		_build_keys(glyph_set)
 
-	func _build_keys(glyph_set: Glyphs.GlyphSet) -> void:
+	func _build_keys(glyph_set: BHGlyphs.BHGlyphSet) -> void:
 		if _keys_built and _key_set == glyph_set:
 			return
 		_keys_built = true
 		_key_set = glyph_set
 		# A keyboard's keys sit in the tabs; a pad's shoulder buttons either side of them.
-		var keyboard := glyph_set == Glyphs.GlyphSet.KEYBOARD
+		var keyboard := glyph_set == BHGlyphs.BHGlyphSet.KEYBOARD
 		var report_box := node("ReportKey") if keyboard else node("PrevButton")
 		var attachments_box := node("AttachmentsKey") if keyboard else node("NextButton")
 		for box in [node("PrevButton"), node("ReportKey"), node("AttachmentsKey"), node("NextButton")]:
-			View.clear_children(box)
-			View.show(box, box == report_box or box == attachments_box)
-		Glyph.add_to(report_box, Model.Action.TAB_REPORT, glyph_set)
-		Glyph.add_to(attachments_box, Model.Action.TAB_ATTACHMENTS, glyph_set)
+			BHView.clear_children(box)
+			BHView.show(box, box == report_box or box == attachments_box)
+		BHGlyph.add_to(report_box, BHModel.BHAction.TAB_REPORT, glyph_set)
+		BHGlyph.add_to(attachments_box, BHModel.BHAction.TAB_ATTACHMENTS, glyph_set)
 
 	## The tab under a viewport position, or -1.
 	func tab_at(pointer: Vector2) -> int:
-		if View.is_under(node("ReportTab"), pointer):
-			return Model.Tab.REPORT
-		if View.is_under(node("AttachmentsTab"), pointer):
-			return Model.Tab.ATTACHMENTS
+		if BHView.is_under(node("ReportTab"), pointer):
+			return BHModel.BHTab.REPORT
+		if BHView.is_under(node("AttachmentsTab"), pointer):
+			return BHModel.BHTab.ATTACHMENTS
 		return -1
 
 	func set_hover(tab: int) -> void:
-		set_class(node("ReportText"), "tab-text--hover", tab == Model.Tab.REPORT)
-		set_class(node("AttachmentsText"), "tab-text--hover", tab == Model.Tab.ATTACHMENTS)
+		set_class(node("ReportText"), "tab-text--hover", tab == BHModel.BHTab.REPORT)
+		set_class(node("AttachmentsText"), "tab-text--hover", tab == BHModel.BHTab.ATTACHMENTS)
 
 
 ## One thumbnail of the recording.
-class ClipFrame extends Styled:
+class BHClipFrame extends BHStyled:
 	var _texture: Texture2D
 	var _fit := false
 	var _last_area := Vector2.ZERO
@@ -290,24 +290,24 @@ class ClipFrame extends Styled:
 		_fit = fit
 		_last_area = Vector2.ZERO
 		(node("Time") as Label).text = time
-		View.set_visibility(node("Ring"), View.Vis.SHOWN if newest else View.Vis.HIDDEN)
-		View.set_opacity(node("Frame"), 1.0 if newest else OLDER_FRAME_OPACITY)
-		View.set_visibility(node("Image"), View.Vis.SHOWN if texture != null else View.Vis.HIDDEN)
+		BHView.set_visibility(node("Ring"), BHView.BHVis.SHOWN if newest else BHView.BHVis.HIDDEN)
+		BHView.set_opacity(node("Frame"), 1.0 if newest else OLDER_FRAME_OPACITY)
+		BHView.set_visibility(node("Image"), BHView.BHVis.SHOWN if texture != null else BHView.BHVis.HIDDEN)
 
 	func tick() -> void:
 		var area := root.size
 		if _texture != null and not area.is_equal_approx(_last_area):
 			_last_area = area
-			View.fit_image(node("Image"), node("ImageSize"), _texture, area, _fit)
+			BHView.fit_image(node("Image"), node("ImageSize"), _texture, area, _fit)
 
 
 ## One line of the game log.
-class LogLine extends Styled:
+class BHLogLine extends BHStyled:
 	func _init() -> void:
 		super(TEXT_LINE_SCENE)
 
-	func show_line(text: String, tone: Model.Tone, wrap: bool) -> void:
+	func show_line(text: String, tone: BHModel.BHTone, wrap: bool) -> void:
 		(node("Line") as Label).text = text
-		set_class(node("Line"), "log--warn", tone == Model.Tone.WARN)
-		set_class(node("Line"), "log--err", tone == Model.Tone.ERR)
+		set_class(node("Line"), "log--warn", tone == BHModel.BHTone.WARN)
+		set_class(node("Line"), "log--err", tone == BHModel.BHTone.ERR)
 		set_class(node("Line"), "log--wrap", wrap)

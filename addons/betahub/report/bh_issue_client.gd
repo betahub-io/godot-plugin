@@ -5,7 +5,7 @@ extends RefCounted
 
 
 ## What the player wrote.
-class ReportContent:
+class BHReportContent:
 	var description := ""
 	var steps_to_reproduce := ""
 	var release_label := ""
@@ -14,8 +14,8 @@ class ReportContent:
 	## The machine in words, which BetaHub turns into the report's device. Bug reports only.
 	var device_info := ""
 
-	func copy() -> ReportContent:
-		var c := ReportContent.new()
+	func copy() -> BHReportContent:
+		var c := BHReportContent.new()
 		c.description = description
 		c.steps_to_reproduce = steps_to_reproduce
 		c.release_label = release_label
@@ -25,7 +25,7 @@ class ReportContent:
 
 
 ## Outcome of creating the draft: an issue on BetaHub, or an error.
-class DraftResult:
+class BHDraftResult:
 	## Number shown to the player, e.g. "4821".
 	var issue_id := ""
 	## Link to the report on BetaHub.
@@ -39,9 +39,9 @@ class DraftResult:
 		error = p_error
 
 
-## Create the draft; on_done(DraftResult). Clients that cannot upload separately (feature
+## Create the draft; on_done(BHDraftResult). Clients that cannot upload separately (feature
 ## requests) send inline_attachments with it.
-func create_draft(_content: ReportContent, _inline_attachments: Array, _on_done: Callable) -> void:
+func create_draft(_content: BHReportContent, _inline_attachments: Array, _on_done: Callable) -> void:
 	assert(false, "BetaHub: an issue client must implement create_draft")
 
 

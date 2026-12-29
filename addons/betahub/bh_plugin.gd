@@ -3,11 +3,11 @@ extends EditorPlugin
 ## Enables BetaHub in a project: the "BetaHub" autoload, and its settings under Project Settings >
 ## BetaHub (betahub/...), with the defaults bh_settings.gd gives them.
 
-const Settings := preload("bh_settings.gd")
-const Styler := preload("ui/runtime/bh_styler.gd")
+const BHSettings := preload("bh_settings.gd")
+const BHStyler := preload("ui/runtime/bh_styler.gd")
 const AUTOLOAD := "BetaHub"
 const SERVICE := "res://addons/betahub/bh_service.gd"
-const ExportPlugin := preload("bh_export_plugin.gd")
+const BHExportPlugin := preload("bh_export_plugin.gd")
 
 var _export_plugin: EditorExportPlugin
 
@@ -21,16 +21,16 @@ func _disable_plugin() -> void:
 
 
 func _enter_tree() -> void:
-	_export_plugin = ExportPlugin.new()
+	_export_plugin = BHExportPlugin.new()
 	add_export_plugin(_export_plugin)
-	var defaults := Settings.new()
-	for key in Settings.keys():
-		_add_setting(key, Settings.stored_value(key, defaults.get(key)))
+	var defaults := BHSettings.new()
+	for key in BHSettings.keys():
+		_add_setting(key, BHSettings.stored_value(key, defaults.get(key)))
 	ProjectSettings.save()
 
 
 func _add_setting(key: String, default: Variant) -> void:
-	var path := Settings.PREFIX + key
+	var path := BHSettings.PREFIX + key
 	if not ProjectSettings.has_setting(path):
 		ProjectSettings.set_setting(path, default)
 	ProjectSettings.set_initial_value(path, default)
@@ -41,7 +41,7 @@ func _add_setting(key: String, default: Variant) -> void:
 			info["hint_string"] = "Upload in background,Wait for upload"
 		"theme":
 			info["hint"] = PROPERTY_HINT_ENUM
-			info["hint_string"] = ",".join(Styler.theme_names() + PackedStringArray([Settings.CUSTOM_THEME]))
+			info["hint_string"] = ",".join(BHStyler.theme_names() + PackedStringArray([BHSettings.CUSTOM_THEME]))
 		"custom_theme_radius":
 			info["hint"] = PROPERTY_HINT_RANGE
 			info["hint_string"] = "0,24,1"

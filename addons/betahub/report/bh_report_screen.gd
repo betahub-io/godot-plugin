@@ -7,24 +7,24 @@ extends Control
 ## Use: new(), setup(...), add it to the tree (a CanvasLayer over the game), and it removes itself
 ## when the player closes it.
 
-const Model := preload("bh_report_model.gd")
-const Attachments := preload("bh_attachments.gd")
-const Glyphs := preload("bh_input_glyphs.gd")
-const Widgets := preload("bh_report_widgets.gd")
-const View := preload("bh_view.gd")
-const Submission := preload("bh_report_submission.gd")
-const IssueClient := preload("bh_issue_client.gd")
-const HttpIssueClient := preload("bh_http_issue_client.gd")
-const Toast := preload("bh_upload_toast.gd")
-const Settings := preload("../bh_settings.gd")
-const Styler := preload("res://addons/betahub/ui/runtime/bh_styler.gd")
+const BHModel := preload("bh_report_model.gd")
+const BHAttachments := preload("bh_attachments.gd")
+const BHGlyphs := preload("bh_input_glyphs.gd")
+const BHWidgets := preload("bh_report_widgets.gd")
+const BHView := preload("bh_view.gd")
+const BHSubmission := preload("bh_report_submission.gd")
+const BHIssueClient := preload("bh_issue_client.gd")
+const BHHttpIssueClient := preload("bh_http_issue_client.gd")
+const BHToast := preload("bh_upload_toast.gd")
+const BHSettings := preload("../bh_settings.gd")
+const BHStyler := preload("res://addons/betahub/ui/runtime/bh_styler.gd")
 const SCREEN_SCENE := preload("res://addons/betahub/ui/generated/BH_ReportScreen.tscn")
 
-const Screen := Model.Screen
-const Action := Model.Action
-const Field := Model.Field
-const ReportType := Model.ReportType
-const GlyphSet := Glyphs.GlyphSet
+const BHScreen := BHModel.BHScreen
+const BHAction := BHModel.BHAction
+const BHField := BHModel.BHField
+const BHReportType := BHModel.BHReportType
+const BHGlyphSet := BHGlyphs.BHGlyphSet
 
 const LOCKED_OPACITY := 0.55
 const PANE_ASPECT := 9.0 / 16.0
@@ -69,8 +69,8 @@ var asks_for_email := Callable()
 
 
 ## A text field and the nodes around it.
-class FieldView:
-	var field: Field
+class BHFieldView:
+	var field: BHField
 	var label: Label
 	var tag: Label
 	var glow: Control
@@ -80,7 +80,7 @@ class FieldView:
 
 
 ## The nodes one pane (beside the form, or full screen) shows an attachment with.
-class PaneView:
+class BHPaneView:
 	var image_size: Control
 	var image: TextureRect
 	var empty: Label
@@ -93,7 +93,7 @@ class PaneView:
 	var clip_frames: Array = []
 
 
-var settings: Settings
+var settings: BHSettings
 ## The gameplay recorder, or null: is_available(), get_thumbnails() ([{image, captured_at}]),
 ## stop_recording(), start_recording(fps, seconds), save_recording() -> path.
 var recorder: Object
@@ -101,12 +101,12 @@ var screenshot_path := ""
 var log_text := ""
 
 var _w: Control
-var _s := Model.ScreenState.new()
+var _s := BHModel.BHScreenState.new()
 ## COMPOSE or PREVIEW: where the form is when no report is on its way.
-var _local_screen := Screen.COMPOSE
-var _theme: Variant = Settings.DEFAULT_THEME
-var _glyph_set := GlyphSet.KEYBOARD
-var _caption_glyph_set := GlyphSet.KEYBOARD
+var _local_screen := BHScreen.COMPOSE
+var _theme: Variant = BHSettings.DEFAULT_THEME
+var _glyph_set := BHGlyphSet.KEYBOARD
+var _caption_glyph_set := BHGlyphSet.KEYBOARD
 var _caption_glyph_built := false
 var _pointer := false
 var _closing := false
@@ -122,17 +122,17 @@ var _preview_index := 0
 var _capture_time := ""
 var _scroll_log_to_end := false
 
-var _attachments := Attachments.AttachmentSet.new()
+var _attachments := BHAttachments.BHAttachmentSet.new()
 ## Indexes into _attachments.items() of the attachments this report type can send.
 var _visible_items: Array[int] = []
 var _built_row_count := -1
 var _built_two_columns := false
 
-var _description_view := FieldView.new()
-var _steps_view := FieldView.new()
-var _email_view := FieldView.new()
-var _side_pane := PaneView.new()
-var _full_pane := PaneView.new()
+var _description_view := BHFieldView.new()
+var _steps_view := BHFieldView.new()
+var _email_view := BHFieldView.new()
+var _side_pane := BHPaneView.new()
+var _full_pane := BHPaneView.new()
 var _side_pane_key := ""
 var _full_pane_key := ""
 
@@ -142,7 +142,7 @@ var _ask_for_email := true
 var _email_note := ""
 var _email_note_is_error := false
 
-var _submission: Submission
+var _submission: BHSubmission
 var _screenshot_texture: Texture2D
 var _thumbnail_textures: Array[Texture2D] = []
 ## Time.get_ticks_msec() / 1000 when each thumbnail was taken.
@@ -150,8 +150,8 @@ var _thumbnail_times: Array[float] = []
 var _row_widgets: Array = []
 var _preview_row_widgets: Array = []
 var _prompt_widgets := {true: [], false: []}
-var _head_tabs: Widgets.Tabs
-var _preview_tabs: Widgets.Tabs
+var _head_tabs: BHWidgets.BHTabs
+var _preview_tabs: BHWidgets.BHTabs
 
 ## Pads: the held d-pad button or stick direction that repeats, and when it next does.
 var _held_pad := {}
@@ -168,7 +168,7 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	focus_mode = Control.FOCUS_ALL
-	settings = Settings.new()
+	settings = BHSettings.new()
 	_w = SCREEN_SCENE.instantiate()
 	_w.fill_viewport = true
 	add_child(_w)
@@ -189,9 +189,9 @@ func _initialize_screen() -> void:
 	_steps_input = n("StepsInput")
 	_email_input = n("EmailInput")
 	_preview_log = n("PreviewLog")
-	_fill_field(_description_view, Field.DESCRIPTION, "Description")
-	_fill_field(_steps_view, Field.STEPS, "Steps")
-	_fill_field(_email_view, Field.DESCRIPTION, "Email")
+	_fill_field(_description_view, BHField.DESCRIPTION, "Description")
+	_fill_field(_steps_view, BHField.STEPS, "Steps")
+	_fill_field(_email_view, BHField.DESCRIPTION, "Email")
 	_fill_pane(_side_pane, "Pane", n("PaneLog"), n("PaneLog"))
 	_fill_pane(_full_pane, "Preview", n("PreviewLog"), n("PreviewLogLines"))
 
@@ -218,7 +218,7 @@ func _initialize_screen() -> void:
 	_preview_tabs = _make_tabs(n("PreviewTabsSlot"))
 
 
-func _fill_field(view: FieldView, field: Field, prefix: String) -> void:
+func _fill_field(view: BHFieldView, field: BHField, prefix: String) -> void:
 	view.field = field
 	view.label = n(prefix + "Label")
 	view.tag = n(prefix + "Tag")
@@ -228,7 +228,7 @@ func _fill_field(view: FieldView, field: Field, prefix: String) -> void:
 	view.input = n(prefix + "Input")
 
 
-func _fill_pane(pane: PaneView, prefix: String, log: Control, log_lines: Control) -> void:
+func _fill_pane(pane: BHPaneView, prefix: String, log: Control, log_lines: Control) -> void:
 	pane.image_size = n(prefix + "ImageSize")
 	pane.image = n(prefix + "Image")
 	pane.empty = n(prefix + "Empty")
@@ -242,8 +242,8 @@ func _set_text(node_name: String, text: String) -> void:
 	(n(node_name) as Label).text = text
 
 
-func _make_tabs(holder: Control) -> Widgets.Tabs:
-	var tabs := Widgets.Tabs.new()
+func _make_tabs(holder: Control) -> BHWidgets.BHTabs:
+	var tabs := BHWidgets.BHTabs.new()
 	tabs.set_theme(_theme)
 	holder.add_child(tabs.root)
 	return tabs
@@ -252,7 +252,7 @@ func _make_tabs(holder: Control) -> Widgets.Tabs:
 ## settings: the addon's settings (bh_settings.gd). recorder: see `recorder`, or null.
 ## screenshot_path: the frame under the form, which the form owns from now on. log_text: the game
 ## log. capture_input: the form takes the keys, pads and the mouse cursor until it closes.
-func setup(p_settings: Settings, p_recorder: Object, p_screenshot_path: String, p_log_text: String,
+func setup(p_settings: BHSettings, p_recorder: Object, p_screenshot_path: String, p_log_text: String,
 		capture_input: bool) -> void:
 	settings = p_settings
 	recorder = p_recorder
@@ -267,7 +267,7 @@ func setup(p_settings: Settings, p_recorder: Object, p_screenshot_path: String, 
 	if recorder != null:
 		recorder.stop_recording()
 
-	_s = Model.ScreenState.new()
+	_s = BHModel.BHScreenState.new()
 	_s.development_build = OS.is_debug_build()
 	if settings.project_id == "":
 		_s.configured = false
@@ -290,13 +290,13 @@ func setup(p_settings: Settings, p_recorder: Object, p_screenshot_path: String, 
 	_build_attachments()
 	_load_screenshot()
 	_load_thumbnails()
-	_reset_focus(Field.DESCRIPTION)
+	_reset_focus(BHField.DESCRIPTION)
 	render()
 
 
 func _enter_tree() -> void:
 	_closing = false
-	Toast.report_screens_open += 1
+	BHToast.report_screens_open += 1
 	# Keys and pads only when the form owns the input (setup with capture_input): a game that
 	# opens it without capturing keeps its controls.
 	if _capture_input:
@@ -304,7 +304,7 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
-	Toast.report_screens_open = maxi(0, Toast.report_screens_open - 1)
+	BHToast.report_screens_open = maxi(0, BHToast.report_screens_open - 1)
 	# Removed some other way than close() (a scene change, the game's own code): the report still
 	# gets published, and the recorder runs again unless a send owns it.
 	if not _closing:
@@ -327,7 +327,7 @@ func _exit_tree() -> void:
 ## Re-colours the form: a built-in theme's name (bh_styles.json) or a dictionary of --bh-* tokens.
 func set_report_theme(theme: Variant) -> void:
 	_theme = theme
-	Styler.set_theme(_w, theme)
+	BHStyler.set_theme(_w, theme)
 	for row in _row_widgets + _preview_row_widgets:
 		row.set_theme(theme)
 	for tabs in [_head_tabs, _preview_tabs]:
@@ -360,9 +360,9 @@ func _ensure_recording() -> void:
 # ----------------------------------------------------------------------------- model
 
 func _build_attachments() -> void:
-	_attachments = Attachments.AttachmentSet.new()
+	_attachments = BHAttachments.BHAttachmentSet.new()
 	if screenshot_path != "" and FileAccess.file_exists(screenshot_path):
-		var shot := Attachments.Attachment.new(Attachments.SCREENSHOT, tr("Screenshot"), Attachments.Kind.IMAGE)
+		var shot := BHAttachments.BHAttachment.new(BHAttachments.SCREENSHOT, tr("Screenshot"), BHAttachments.BHKind.IMAGE)
 		shot.meta = tr("this frame")
 		shot.file_path = screenshot_path
 		shot.included_by_default = settings.include_screenshot_by_default
@@ -370,15 +370,15 @@ func _build_attachments() -> void:
 		shot.remove_after_upload = false
 		_attachments.add(shot)
 	if recorder != null and recorder.is_available():
-		var clip := Attachments.Attachment.new(Attachments.RECORDING,
-				tr("Last %d s of play") % settings.max_recording_duration, Attachments.Kind.CLIP)
+		var clip := BHAttachments.BHAttachment.new(BHAttachments.RECORDING,
+				tr("Last %d s of play") % settings.max_recording_duration, BHAttachments.BHKind.CLIP)
 		clip.meta = tr("video")
 		clip.included_by_default = settings.include_video_by_default
 		clip.remove_after_upload = true
 		_attachments.add(clip)
 	if log_text != "":
-		var log := Attachments.Attachment.new(Attachments.GAME_LOG, tr("Game log"), Attachments.Kind.LOG)
-		log.meta = Attachments.format_file_size(log_text.to_utf8_buffer().size())
+		var log := BHAttachments.BHAttachment.new(BHAttachments.GAME_LOG, tr("Game log"), BHAttachments.BHKind.LOG)
+		log.meta = BHAttachments.format_file_size(log_text.to_utf8_buffer().size())
 		log.text_content = log_text
 		log.included_by_default = settings.include_game_log_by_default
 		_attachments.add(log)
@@ -390,14 +390,14 @@ func _update_visible_items() -> void:
 	_visible_items.clear()
 	var items := _attachments.items()
 	for i in items.size():
-		if _s.report_type == ReportType.BUG or items[i].id == Attachments.SCREENSHOT:
+		if _s.report_type == BHReportType.BUG or items[i].id == BHAttachments.SCREENSHOT:
 			_visible_items.append(i)
 	_built_row_count = -1
 
 
 func _load_screenshot() -> void:
 	_screenshot_texture = null
-	if _attachments.find(Attachments.SCREENSHOT) != null:
+	if _attachments.find(BHAttachments.SCREENSHOT) != null:
 		var image := Image.load_from_file(screenshot_path)
 		if image != null and not image.is_empty():
 			_screenshot_texture = ImageTexture.create_from_image(image)
@@ -415,7 +415,7 @@ func _load_thumbnails() -> void:
 			_thumbnail_times.append(float(thumbnail["captured_at"]))
 
 
-func _visible_item(index: int) -> Attachments.Attachment:
+func _visible_item(index: int) -> BHAttachments.BHAttachment:
 	if index < 0 or index >= _visible_items.size():
 		return null
 	return _attachments.items()[_visible_items[index]]
@@ -425,15 +425,15 @@ func _visible_count() -> int:
 	return _visible_items.size()
 
 
-func _reset_focus(initial: Field) -> void:
-	_s.focus.reset(Model.fields_for(_s.report_type, _s.terms_required), _visible_count(), initial)
+func _reset_focus(initial: BHField) -> void:
+	_s.focus.reset(BHModel.fields_for(_s.report_type, _s.terms_required), _visible_count(), initial)
 
 
 func _sync_state() -> void:
 	if _submission != null and _submission.is_sent_despite_failure():
-		_s.screen = Screen.SENT
-	elif _submission != null and _submission.get_state() != Model.SubmissionState.FAILED:
-		_s.screen = Model.screen_for(_submission.get_state())
+		_s.screen = BHScreen.SENT
+	elif _submission != null and _submission.get_state() != BHModel.BHSubmissionState.FAILED:
+		_s.screen = BHModel.screen_for(_submission.get_state())
 	else:
 		_s.screen = _local_screen
 	_s.description = _description_input.text
@@ -445,24 +445,24 @@ func _sync_state() -> void:
 	# Typing, even after a click into a field that the form never sees, takes back a press of Back.
 	_s.close_armed = _s.close_armed and not _s.typing
 	_s.typing_email = typing["email"]
-	_s.pad_glyphs = _glyph_set != GlyphSet.KEYBOARD
+	_s.pad_glyphs = _glyph_set != BHGlyphSet.KEYBOARD
 	var included: Array[bool] = []
 	for i in _visible_count():
 		included.append(_attachments.is_included(_visible_item(i).id))
 	_s.attachment_included = included
 	_preview_index = clampi(_preview_index, 0, _visible_count() - 1) if _visible_count() > 0 else 0
 	var preview_item := _visible_item(_preview_index)
-	_s.preview_is_log = preview_item != null and preview_item.kind == Attachments.Kind.LOG
+	_s.preview_is_log = preview_item != null and preview_item.kind == BHAttachments.BHKind.LOG
 	_s.issue_id = _submission.get_issue_id() if _submission != null else ""
 	_s.can_email = _ask_for_email and _submission != null and _submission.can_set_reporter_email() and _pending_email == ""
 	_s.email_saved = _submission != null and _submission.is_email_saved()
 
 
-func _input_for(field: Field) -> Control:
+func _input_for(field: BHField) -> Control:
 	match field:
-		Field.DESCRIPTION:
+		BHField.DESCRIPTION:
 			return _description_input
-		Field.STEPS:
+		BHField.STEPS:
 			return _steps_input
 	return null
 
@@ -470,16 +470,16 @@ func _input_for(field: Field) -> Control:
 ## Which field has the keyboard: {typing, field, email}.
 func _typing_now() -> Dictionary:
 	if _description_input.has_focus():
-		return {"typing": true, "field": Field.DESCRIPTION, "email": false}
+		return {"typing": true, "field": BHField.DESCRIPTION, "email": false}
 	if _steps_input.has_focus():
-		return {"typing": true, "field": Field.STEPS, "email": false}
+		return {"typing": true, "field": BHField.STEPS, "email": false}
 	if _email_input.has_focus():
-		return {"typing": true, "field": Field.DESCRIPTION, "email": true}
-	return {"typing": false, "field": Field.DESCRIPTION, "email": false}
+		return {"typing": true, "field": BHField.DESCRIPTION, "email": true}
+	return {"typing": false, "field": BHField.DESCRIPTION, "email": false}
 
 
 func _pane_shows_attachment() -> bool:
-	return _s.screen == Screen.COMPOSE and _s.configured and not _s.focus.on_field() \
+	return _s.screen == BHScreen.COMPOSE and _s.configured and not _s.focus.on_field() \
 			and _visible_item(_s.focus.attachment()) != null
 
 
@@ -517,10 +517,10 @@ func _handled() -> void:
 func _note_device(pad_device := -1) -> void:
 	var new_set := _glyph_set
 	if pad_device >= 0:
-		new_set = Glyphs.pad_set_for_name(Input.get_joy_name(pad_device))
+		new_set = BHGlyphs.pad_set_for_name(Input.get_joy_name(pad_device))
 		_pointer = false
 	else:
-		new_set = GlyphSet.KEYBOARD
+		new_set = BHGlyphSet.KEYBOARD
 	if new_set != _glyph_set:
 		_glyph_set = new_set
 		render()
@@ -534,22 +534,22 @@ func _on_key(event: InputEventKey) -> void:
 	_note_device()
 	_sync_state()
 	var ctrl := event.ctrl_pressed or event.meta_pressed
-	var intent := Glyphs.intent_for_key(event.keycode, event.physical_keycode, ctrl, event.shift_pressed)
+	var intent := BHGlyphs.intent_for_key(event.keycode, event.physical_keycode, ctrl, event.shift_pressed)
 	if _s.typing:
 		# Typing: our verbs first, everything else reaches the text field.
 		if event.keycode == KEY_ESCAPE:
-			act(Action.BACK)
+			act(BHAction.BACK)
 		elif event.keycode == KEY_TAB:
-			act(Action.PREV if event.shift_pressed else Action.NEXT)
+			act(BHAction.PREV if event.shift_pressed else BHAction.NEXT)
 		# Up from the first character or down from the last leaves the field, as Tab does; with
 		# Shift, or with text selected, the arrows select as in any text field.
 		elif not _s.typing_email and (event.keycode == KEY_UP or event.keycode == KEY_DOWN) \
-				and Model.arrow_leaves_field(event.shift_pressed, _text_selected(), _caret_at_edge(event.keycode == KEY_UP)):
-			act(Action.PREV if event.keycode == KEY_UP else Action.NEXT)
-		elif intent.has_action and intent.action == Action.SEND and ctrl:
-			act(Action.SEND)
+				and BHModel.arrow_leaves_field(event.shift_pressed, _text_selected(), _caret_at_edge(event.keycode == KEY_UP)):
+			act(BHAction.PREV if event.keycode == KEY_UP else BHAction.NEXT)
+		elif intent.has_action and intent.action == BHAction.SEND and ctrl:
+			act(BHAction.SEND)
 		elif _s.typing_email and (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER):
-			act(Action.BACK)
+			act(BHAction.BACK)
 		else:
 			return
 		_handled()
@@ -562,7 +562,7 @@ func _on_key(event: InputEventKey) -> void:
 
 
 ## Acts on what a press asks for; whether it asked for anything.
-func _handled_by_intent(intent: Glyphs.Intent) -> bool:
+func _handled_by_intent(intent: BHGlyphs.BHIntent) -> bool:
 	if intent.has_action:
 		act(intent.action)
 	elif intent.has_move:
@@ -581,17 +581,17 @@ func _on_pad_button(event: InputEventJoypadButton) -> void:
 		_held_pad.erase(event.button_index)
 		return
 	_note_device(event.device)
-	_pad_press(Glyphs.intent_for_pad_button(event.button_index, _glyph_set))
+	_pad_press(BHGlyphs.intent_for_pad_button(event.button_index, _glyph_set))
 	if event.button_index in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
 		_held_pad[event.button_index] = {"device": event.device, "next": PAD_REPEAT_DELAY}
 
 
 ## A pad press: as a key, except that while typing a pad cannot type, so only Back and Send
 ## reach the form and nothing moves focus out of the field.
-func _pad_press(intent: Glyphs.Intent) -> void:
+func _pad_press(intent: BHGlyphs.BHIntent) -> void:
 	_sync_state()
 	if _s.typing:
-		if intent.has_action and (intent.action == Action.BACK or intent.action == Action.SEND):
+		if intent.has_action and (intent.action == BHAction.BACK or intent.action == BHAction.SEND):
 			act(intent.action)
 		return
 	_handled_by_intent(intent)
@@ -601,13 +601,13 @@ func _on_pad_motion(event: InputEventJoypadMotion) -> void:
 	_handled()
 	var stick := -1
 	if event.axis == JOY_AXIS_LEFT_X or event.axis == JOY_AXIS_LEFT_Y:
-		stick = Glyphs.Stick.LEFT
+		stick = BHGlyphs.BHStick.LEFT
 	elif event.axis == JOY_AXIS_RIGHT_X or event.axis == JOY_AXIS_RIGHT_Y:
-		stick = Glyphs.Stick.RIGHT
+		stick = BHGlyphs.BHStick.RIGHT
 	if stick < 0:
 		return
-	var x := Input.get_joy_axis(event.device, JOY_AXIS_LEFT_X if stick == Glyphs.Stick.LEFT else JOY_AXIS_RIGHT_X)
-	var y := Input.get_joy_axis(event.device, JOY_AXIS_LEFT_Y if stick == Glyphs.Stick.LEFT else JOY_AXIS_RIGHT_Y)
+	var x := Input.get_joy_axis(event.device, JOY_AXIS_LEFT_X if stick == BHGlyphs.BHStick.LEFT else JOY_AXIS_RIGHT_X)
+	var y := Input.get_joy_axis(event.device, JOY_AXIS_LEFT_Y if stick == BHGlyphs.BHStick.LEFT else JOY_AXIS_RIGHT_Y)
 	var direction := _stick_direction(x, y)
 	if direction == _stick_directions.get(stick, -1):
 		return
@@ -615,7 +615,7 @@ func _on_pad_motion(event: InputEventJoypadMotion) -> void:
 	if direction < 0:
 		return
 	_note_device(event.device)
-	_pad_press(Glyphs.intent_for_stick(stick, direction))
+	_pad_press(BHGlyphs.intent_for_stick(stick, direction))
 	_stick_directions[stick] = direction
 	_held_pad["stick%d" % stick] = {"device": event.device, "next": PAD_REPEAT_DELAY, "stick": stick, "direction": direction}
 
@@ -624,8 +624,8 @@ static func _stick_direction(x: float, y: float) -> int:
 	if maxf(absf(x), absf(y)) < STICK_THRESHOLD:
 		return -1
 	if absf(x) > absf(y):
-		return Model.Direction.RIGHT if x > 0.0 else Model.Direction.LEFT
-	return Model.Direction.DOWN if y > 0.0 else Model.Direction.UP
+		return BHModel.BHDirection.RIGHT if x > 0.0 else BHModel.BHDirection.LEFT
+	return BHModel.BHDirection.DOWN if y > 0.0 else BHModel.BHDirection.UP
 
 
 func _repeat_held_pad(delta: float) -> void:
@@ -643,15 +643,15 @@ func _repeat_held_pad(delta: float) -> void:
 			continue
 		held["next"] = PAD_REPEAT_INTERVAL
 		if held.has("stick"):
-			_pad_press(Glyphs.intent_for_stick(held["stick"], held["direction"]))
+			_pad_press(BHGlyphs.intent_for_stick(held["stick"], held["direction"]))
 		else:
-			_pad_press(Glyphs.intent_for_pad_button(key, _glyph_set))
+			_pad_press(BHGlyphs.intent_for_pad_button(key, _glyph_set))
 
 
 func _on_mouse_move() -> void:
-	if not _pointer or _glyph_set != GlyphSet.KEYBOARD:
+	if not _pointer or _glyph_set != BHGlyphSet.KEYBOARD:
 		_pointer = true
-		_glyph_set = GlyphSet.KEYBOARD
+		_glyph_set = BHGlyphSet.KEYBOARD
 		render()
 
 
@@ -661,7 +661,7 @@ func _on_mouse_button(event: InputEventMouseButton) -> void:
 	var at := event.position
 	if event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 		_sync_state()
-		if _s.screen == Screen.PREVIEW:
+		if _s.screen == BHScreen.PREVIEW:
 			_scroll_preview(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
 			_handled()
 		return
@@ -674,9 +674,9 @@ func _on_mouse_button(event: InputEventMouseButton) -> void:
 		return
 	# A click into a text field places the caret there; the scroll bar scrolls.
 	for input: Control in [_description_input, _steps_input, _email_input]:
-		if View.is_under(input, at) and _is_editable(input):
+		if BHView.is_under(input, at) and _is_editable(input):
 			return
-	if View.is_under(_preview_log.get_v_scroll_bar(), at):
+	if BHView.is_under(_preview_log.get_v_scroll_bar(), at):
 		return
 	_click_screen(at)
 	_handled()
@@ -691,7 +691,7 @@ static func _is_editable(input: Control) -> bool:
 func _click_prompt(at: Vector2) -> bool:
 	for side in _prompt_widgets:
 		for item in _prompt_widgets[side]:
-			if View.is_under(item.root, at):
+			if BHView.is_under(item.root, at):
 				if item.answers_click():
 					act(item.action)
 				return true
@@ -699,7 +699,7 @@ func _click_prompt(at: Vector2) -> bool:
 
 
 func _click_tabs(at: Vector2) -> bool:
-	for tabs: Widgets.Tabs in [_head_tabs, _preview_tabs]:
+	for tabs: BHWidgets.BHTabs in [_head_tabs, _preview_tabs]:
 		var tab := tabs.tab_at(at)
 		if tab >= 0:
 			_on_tab_clicked(tab)
@@ -709,7 +709,7 @@ func _click_tabs(at: Vector2) -> bool:
 
 func _click_rows(at: Vector2) -> bool:
 	for i in _row_widgets.size():
-		var row: Widgets.AttachmentRow = _row_widgets[i]
+		var row: BHWidgets.BHAttachmentRow = _row_widgets[i]
 		if row.interactive and row.is_under(at):
 			if row.is_on_check(at):
 				_on_row_check_clicked(i)
@@ -717,7 +717,7 @@ func _click_rows(at: Vector2) -> bool:
 				_on_row_clicked(i)
 			return true
 	for i in _preview_row_widgets.size():
-		var row: Widgets.AttachmentRow = _preview_row_widgets[i]
+		var row: BHWidgets.BHAttachmentRow = _preview_row_widgets[i]
 		if row.is_under(at):
 			if row.is_on_check(at):
 				_on_preview_row_check_clicked(i)
@@ -731,30 +731,30 @@ func _click_rows(at: Vector2) -> bool:
 func _click_screen(at: Vector2) -> void:
 	_sync_state()
 	_s.close_armed = false
-	var compose := _s.screen == Screen.COMPOSE and _s.configured
-	if compose and (View.is_under(n("TypeBug"), at) or View.is_under(n("TypeSuggestion"), at)):
-		_click_field(Field.TYPE)
-		_set_type(ReportType.BUG if View.is_under(n("TypeBug"), at) else ReportType.SUGGESTION)
-	elif compose and View.is_under(n("TypeRowBox"), at):
-		_click_field(Field.TYPE)
-	elif compose and _s.terms_required and View.is_under(n("TermsCheck"), at):
-		_click_field(Field.TERMS)
+	var compose := _s.screen == BHScreen.COMPOSE and _s.configured
+	if compose and (BHView.is_under(n("TypeBug"), at) or BHView.is_under(n("TypeSuggestion"), at)):
+		_click_field(BHField.TYPE)
+		_set_type(BHReportType.BUG if BHView.is_under(n("TypeBug"), at) else BHReportType.SUGGESTION)
+	elif compose and BHView.is_under(n("TypeRowBox"), at):
+		_click_field(BHField.TYPE)
+	elif compose and _s.terms_required and BHView.is_under(n("TermsCheck"), at):
+		_click_field(BHField.TERMS)
 		_s.terms_accepted = not _s.terms_accepted
 		render()
-	elif compose and View.is_under(n("TermsRowBox"), at):
-		_click_field(Field.TERMS)
-	elif _s.screen == Screen.SENT and View.is_under(n("LinkRowBox"), at):
+	elif compose and BHView.is_under(n("TermsRowBox"), at):
+		_click_field(BHField.TERMS)
+	elif _s.screen == BHScreen.SENT and BHView.is_under(n("LinkRowBox"), at):
 		_stop_typing()
-		_s.sent_focus = Model.SentFocus.LINK
+		_s.sent_focus = BHModel.BHSentFocus.LINK
 		_copy_link()
 		render()
-	elif _pane_shows_attachment() and View.is_under(n("CaptionAction"), at):
+	elif _pane_shows_attachment() and BHView.is_under(n("CaptionAction"), at):
 		_open_preview(_s.focus.attachment())
 	elif _s.typing:
 		_stop_typing()
 
 
-func _click_field(field: Field) -> void:
+func _click_field(field: BHField) -> void:
 	_stop_typing()
 	_s.focus.focus_field(field)
 	render()
@@ -762,18 +762,18 @@ func _click_field(field: Field) -> void:
 
 func _on_description_changed() -> void:
 	_s.close_armed = false
-	_limit_text(_description_input, Model.DESCRIPTION_LIMIT)
+	_limit_text(_description_input, BHModel.DESCRIPTION_LIMIT)
 	render()
 
 
 func _on_steps_changed() -> void:
 	_s.close_armed = false
-	_limit_text(_steps_input, Model.STEPS_LIMIT)
+	_limit_text(_steps_input, BHModel.STEPS_LIMIT)
 	render()
 
 
 func _on_email_changed(_text: String) -> void:
-	_limit_text(_email_input, Model.EMAIL_LIMIT)
+	_limit_text(_email_input, BHModel.EMAIL_LIMIT)
 	if _email_note_is_error:
 		_email_note = ""
 		_email_note_is_error = false
@@ -810,8 +810,8 @@ static func _cut_to_utf16(text: String, limit: int) -> String:
 # ----------------------------------------------------------------------------- actions
 
 ## What a key, a pad button or a prompt asks for.
-func act(action: Action) -> void:
-	if action != Action.BACK:
+func act(action: BHAction) -> void:
+	if action != BHAction.BACK:
 		_s.close_armed = false
 	_act_on_screen(action)
 	# Text set from code changes no state of ours but still changes tags and prompts.
@@ -819,125 +819,125 @@ func act(action: Action) -> void:
 		render()
 
 
-func _act_on_screen(action: Action) -> void:
+func _act_on_screen(action: BHAction) -> void:
 	_sync_state()
 	match _s.screen:
-		Screen.PREVIEW:
+		BHScreen.PREVIEW:
 			# The key that opened the preview (P, or the pad's left face button) closes it, as do Back and the report tab.
-			if action == Action.BACK or action == Action.ALT or action == Action.TAB_REPORT:
-				_local_screen = Screen.COMPOSE
+			if action == BHAction.BACK or action == BHAction.ALT or action == BHAction.TAB_REPORT:
+				_local_screen = BHScreen.COMPOSE
 				_s.focus.focus_attachment(_preview_index)
 				render()
-			elif action == Action.CONFIRM:
+			elif action == BHAction.CONFIRM:
 				_toggle_attachment(_preview_index)
-			elif action == Action.NAVIGATE or action == Action.NEXT:
+			elif action == BHAction.NAVIGATE or action == BHAction.NEXT:
 				_move_preview(1)
-			elif action == Action.PREV:
+			elif action == BHAction.PREV:
 				_move_preview(-1)
-			elif action == Action.SCROLL or action == Action.SCROLL_DOWN:
+			elif action == BHAction.SCROLL or action == BHAction.SCROLL_DOWN:
 				_scroll_preview(1)
-			elif action == Action.SCROLL_UP:
+			elif action == BHAction.SCROLL_UP:
 				_scroll_preview(-1)
-		Screen.COMPOSE:
+		BHScreen.COMPOSE:
 			_act_compose(action)
-		Screen.UPLOADING:
-			if action == Action.BACK:
+		BHScreen.UPLOADING:
+			if action == BHAction.BACK:
 				close()
-		Screen.SENT:
+		BHScreen.SENT:
 			_act_sent(action)
 
 
-func _act_compose(action: Action) -> void:
+func _act_compose(action: BHAction) -> void:
 	_sync_state()
 	if not _s.configured:
-		if action == Action.BACK:
+		if action == BHAction.BACK:
 			close()
 		return
 	match action:
-		Action.SEND:
-			if Model.can_send(_s):
+		BHAction.SEND:
+			if BHModel.can_send(_s):
 				submit_report()
 			else:
 				_s.send_refused = true
-		Action.BACK:
+		BHAction.BACK:
 			if _s.typing:
 				_stop_typing()
-			elif not _s.close_armed and Model.has_unsent_text(_s):
+			elif not _s.close_armed and BHModel.has_unsent_text(_s):
 				# Closing loses what the player wrote: the next press does it, the prompt says so.
 				_s.close_armed = true
 			else:
 				close()
-		Action.NEXT, Action.PREV:
-			_step_focus(1 if action == Action.NEXT else -1)
-		Action.CHANGE_TYPE:
+		BHAction.NEXT, BHAction.PREV:
+			_step_focus(1 if action == BHAction.NEXT else -1)
+		BHAction.CHANGE_TYPE:
 			_switch_type()
-		Action.TAB_ATTACHMENTS:
+		BHAction.TAB_ATTACHMENTS:
 			_open_preview(_s.focus.last_attachment() if _s.focus.on_field() else _s.focus.attachment())
-		Action.CONFIRM:
+		BHAction.CONFIRM:
 			if not _s.focus.on_field():
 				_toggle_attachment(_s.focus.attachment())
-			elif _s.focus.field() == Field.TYPE:
+			elif _s.focus.field() == BHField.TYPE:
 				# Left and right or a click choose the type; Confirm takes it and goes on to the
 				# description, typing there on a keyboard as Tab does.
-				_s.focus.focus_field(Field.DESCRIPTION)
-				if _glyph_set == GlyphSet.KEYBOARD:
-					_start_typing(Field.DESCRIPTION)
-			elif _s.focus.field() == Field.TERMS:
+				_s.focus.focus_field(BHField.DESCRIPTION)
+				if _glyph_set == BHGlyphSet.KEYBOARD:
+					_start_typing(BHField.DESCRIPTION)
+			elif _s.focus.field() == BHField.TERMS:
 				_s.terms_accepted = not _s.terms_accepted
 				render()
 			else:
 				_start_typing(_s.focus.field())
-		Action.ALT:
+		BHAction.ALT:
 			if not _s.focus.on_field():
 				_open_preview(_s.focus.attachment())
-			elif _s.focus.field() == Field.TERMS:
+			elif _s.focus.field() == BHField.TERMS:
 				if settings.terms_url != "":
 					OS.shell_open(settings.terms_url)
 			else:
 				_open_preview(_s.focus.last_attachment())
 
 
-func _act_sent(action: Action) -> void:
+func _act_sent(action: BHAction) -> void:
 	match action:
-		Action.BACK:
+		BHAction.BACK:
 			if _s.typing:
 				_stop_typing()
 			else:
 				close()
-		Action.CONFIRM:
-			if Model.link_focused(_s):
+		BHAction.CONFIRM:
+			if BHModel.link_focused(_s):
 				_copy_link()
 			elif _s.can_email:
-				_start_typing(Field.DESCRIPTION)
-		Action.NEXT, Action.PREV:
+				_start_typing(BHField.DESCRIPTION)
+		BHAction.NEXT, BHAction.PREV:
 			if _s.can_email:
 				_stop_typing()
-				_s.sent_focus = Model.SentFocus.LINK if _s.sent_focus == Model.SentFocus.EMAIL else Model.SentFocus.EMAIL
+				_s.sent_focus = BHModel.BHSentFocus.LINK if _s.sent_focus == BHModel.BHSentFocus.EMAIL else BHModel.BHSentFocus.EMAIL
 				render()
-		Action.ALT:
+		BHAction.ALT:
 			_copy_link()
-		Action.SEND:
+		BHAction.SEND:
 			if _s.can_email:
 				_send_email()
 
 
-func move(direction: Model.Direction) -> void:
+func move(direction: BHModel.BHDirection) -> void:
 	_sync_state()
 	_s.close_armed = false
-	var vertical := direction == Model.Direction.UP or direction == Model.Direction.DOWN
-	if _s.screen == Screen.PREVIEW:
+	var vertical := direction == BHModel.BHDirection.UP or direction == BHModel.BHDirection.DOWN
+	if _s.screen == BHScreen.PREVIEW:
 		if vertical:
-			_move_preview(1 if direction == Model.Direction.DOWN else -1)
+			_move_preview(1 if direction == BHModel.BHDirection.DOWN else -1)
 		return
-	if _s.screen == Screen.SENT:
+	if _s.screen == BHScreen.SENT:
 		if _s.can_email and not _s.typing and vertical:
-			_s.sent_focus = Model.SentFocus.EMAIL if direction == Model.Direction.UP else Model.SentFocus.LINK
+			_s.sent_focus = BHModel.BHSentFocus.EMAIL if direction == BHModel.BHDirection.UP else BHModel.BHSentFocus.LINK
 			render()
 		return
-	if _s.screen == Screen.COMPOSE and _s.configured and not _s.typing:
+	if _s.screen == BHScreen.COMPOSE and _s.configured and not _s.typing:
 		# Left and right on the type row choose the type, as on a game's settings screen.
-		if _s.focus.on_field() and _s.focus.field() == Field.TYPE and not vertical:
-			_set_type(ReportType.BUG if direction == Model.Direction.LEFT else ReportType.SUGGESTION)
+		if _s.focus.on_field() and _s.focus.field() == BHField.TYPE and not vertical:
+			_set_type(BHReportType.BUG if direction == BHModel.BHDirection.LEFT else BHReportType.SUGGESTION)
 			return
 		_s.focus.move(direction)
 		render()
@@ -950,7 +950,7 @@ func _step_focus(delta: int) -> void:
 		_s.focus.focus_field(_s.typing_field)
 	_s.focus.step(delta)
 	# On a keyboard, Tab into a text field types there, as in a browser.
-	if _s.focus.on_field() and _input_for(_s.focus.field()) != null and _glyph_set == GlyphSet.KEYBOARD:
+	if _s.focus.on_field() and _input_for(_s.focus.field()) != null and _glyph_set == BHGlyphSet.KEYBOARD:
 		_start_typing(_s.focus.field())
 		return
 	_stop_typing()
@@ -986,7 +986,7 @@ func _move_preview(delta: int) -> void:
 
 func _scroll_preview(pages: int) -> void:
 	_sync_state()
-	if _s.screen != Screen.PREVIEW or not _s.preview_is_log:
+	if _s.screen != BHScreen.PREVIEW or not _s.preview_is_log:
 		return
 	var page := maxf(1.0, _preview_log.size.y * SCROLL_PAGE_SHARE)
 	var offset := clampf(_preview_log.scroll_vertical + pages * page, 0.0, _log_scroll_end())
@@ -1006,7 +1006,7 @@ func _open_preview(index: int) -> void:
 	# A log opens at its newest line.
 	_s.log_at_top = false
 	_s.log_at_end = true
-	_local_screen = Screen.PREVIEW
+	_local_screen = BHScreen.PREVIEW
 	_full_pane_key = ""
 	render()
 
@@ -1014,23 +1014,23 @@ func _open_preview(index: int) -> void:
 func _toggle_attachment(index: int) -> void:
 	_sync_state()
 	var item := _visible_item(index)
-	if item == null or (_s.screen != Screen.COMPOSE and _s.screen != Screen.PREVIEW):
+	if item == null or (_s.screen != BHScreen.COMPOSE and _s.screen != BHScreen.PREVIEW):
 		return
 	_attachments.toggle(item.id)
 	render()
 
 
 func _switch_type() -> void:
-	_s.report_type = ReportType.SUGGESTION if _s.report_type == ReportType.BUG else ReportType.BUG
+	_s.report_type = BHReportType.SUGGESTION if _s.report_type == BHReportType.BUG else BHReportType.BUG
 	_update_visible_items()
-	_reset_focus(Field.TYPE)
+	_reset_focus(BHField.TYPE)
 	render()
 
 
 func _on_row_clicked(index: int) -> void:
 	_sync_state()
 	_s.close_armed = false
-	if _s.screen != Screen.COMPOSE or not _s.configured:
+	if _s.screen != BHScreen.COMPOSE or not _s.configured:
 		return
 	_stop_typing()
 	_s.focus.focus_attachment(index)
@@ -1040,7 +1040,7 @@ func _on_row_clicked(index: int) -> void:
 func _on_row_check_clicked(index: int) -> void:
 	_sync_state()
 	_s.close_armed = false
-	if _s.screen != Screen.COMPOSE or not _s.configured:
+	if _s.screen != BHScreen.COMPOSE or not _s.configured:
 		return
 	_stop_typing()
 	_s.focus.focus_attachment(index)
@@ -1049,7 +1049,7 @@ func _on_row_check_clicked(index: int) -> void:
 
 func _on_preview_row_clicked(index: int) -> void:
 	_sync_state()
-	if _s.screen != Screen.PREVIEW:
+	if _s.screen != BHScreen.PREVIEW:
 		return
 	if _preview_index != index:
 		_move_preview(index - _preview_index)
@@ -1057,29 +1057,29 @@ func _on_preview_row_clicked(index: int) -> void:
 
 func _on_preview_row_check_clicked(index: int) -> void:
 	_sync_state()
-	if _s.screen != Screen.PREVIEW:
+	if _s.screen != BHScreen.PREVIEW:
 		return
 	if _preview_index != index:
 		_move_preview(index - _preview_index)
 	_toggle_attachment(index)
 
 
-func _on_tab_clicked(tab: Model.Tab) -> void:
+func _on_tab_clicked(tab: BHModel.BHTab) -> void:
 	_sync_state()
-	if tab == Model.Tab.ATTACHMENTS and _s.screen == Screen.COMPOSE and _s.configured:
-		act(Action.TAB_ATTACHMENTS)
-	elif tab == Model.Tab.REPORT and _s.screen == Screen.PREVIEW:
-		act(Action.TAB_REPORT)
+	if tab == BHModel.BHTab.ATTACHMENTS and _s.screen == BHScreen.COMPOSE and _s.configured:
+		act(BHAction.TAB_ATTACHMENTS)
+	elif tab == BHModel.BHTab.REPORT and _s.screen == BHScreen.PREVIEW:
+		act(BHAction.TAB_REPORT)
 
 
-func _set_type(report_type: ReportType) -> void:
+func _set_type(report_type: BHReportType) -> void:
 	if _s.report_type != report_type:
 		_switch_type()
 
 
-func _start_typing(field: Field) -> void:
+func _start_typing(field: BHField) -> void:
 	_sync_state()
-	var input: Control = _email_input if _s.screen == Screen.SENT else _input_for(field)
+	var input: Control = _email_input if _s.screen == BHScreen.SENT else _input_for(field)
 	if input == null:
 		return
 	input.grab_focus()
@@ -1104,7 +1104,7 @@ func _stop_typing() -> void:
 
 func _send_email() -> void:
 	var email := _email_input.text.strip_edges()
-	if not Model.looks_like_email(email):
+	if not BHModel.looks_like_email(email):
 		_email_note = tr("That doesn't look like an email address.")
 		_email_note_is_error = true
 		render()
@@ -1137,7 +1137,7 @@ func close() -> void:
 		# Published now, or as soon as the draft exists; an email already sent publishes it anyway.
 		_submission.publish_when_ready()
 		if not _submission.is_finished() and get_parent() != null:
-			var toast := Toast.new()
+			var toast := BHToast.new()
 			toast.observe(_submission, _theme)
 			# Over the menu the form was opened from, as the form was.
 			get_parent().add_child(toast)
@@ -1153,46 +1153,46 @@ func close() -> void:
 
 func submit_report() -> void:
 	_sync_state()
-	if (_submission != null and not _submission.is_finished()) or not Model.can_send(_s):
+	if (_submission != null and not _submission.is_finished()) or not BHModel.can_send(_s):
 		return
 	_stop_typing()
 	_s.submission_error = ""
-	_local_screen = Screen.COMPOSE
+	_local_screen = BHScreen.COMPOSE
 
-	var content := IssueClient.ReportContent.new()
+	var content := BHIssueClient.BHReportContent.new()
 	content.description = _s.description.strip_edges()
-	content.steps_to_reproduce = _s.steps.strip_edges() if _s.report_type == ReportType.BUG else ""
+	content.steps_to_reproduce = _s.steps.strip_edges() if _s.report_type == BHReportType.BUG else ""
 	content.release_label = settings.release_label
 	# The game's own data; none with a suggestion.
-	if _s.report_type == ReportType.BUG and custom_fields.is_valid():
-		content.custom_fields = HttpIssueClient.Api.clean_custom_fields(custom_fields.call(_s.report_type, content.description))
+	if _s.report_type == BHReportType.BUG and custom_fields.is_valid():
+		content.custom_fields = BHHttpIssueClient.BHApi.clean_custom_fields(custom_fields.call(_s.report_type, content.description))
 
 	var included: Array = []
 	for i in _visible_count():
 		if _attachments.is_included(_visible_item(i).id):
 			included.append(_visible_item(i))
 	# The submission now deletes an included screenshot; one left out stays the form's to delete.
-	_screenshot_handed = included.any(func(a: Attachments.Attachment) -> bool: return a.id == Attachments.SCREENSHOT)
+	_screenshot_handed = included.any(func(a: BHAttachments.BHAttachment) -> bool: return a.id == BHAttachments.SCREENSHOT)
 
 	# Decided for this report as it is sent: the sent screen then offers the email field, or not.
 	_ask_for_email = asks_for_email.call(settings.ask_for_email) if asks_for_email.is_valid() else settings.ask_for_email
 
-	var options := Submission.Options.new()
-	options.wait_for_upload = settings.media_upload_mode == Settings.MediaUploadMode.WAIT_FOR_UPLOAD
-	options.auto_publish = _s.report_type == ReportType.SUGGESTION
+	var options := BHSubmission.BHOptions.new()
+	options.wait_for_upload = settings.media_upload_mode == BHSettings.BHMediaUploadMode.WAIT_FOR_UPLOAD
+	options.auto_publish = _s.report_type == BHReportType.SUGGESTION
 
 	# An included recording is the send's to save; the recorder runs again right after the save,
 	# or after a failure before it, whatever happens to this form meanwhile.
-	_recording_handed = recorder != null and included.any(func(a: Attachments.Attachment) -> bool: return a.kind == Attachments.Kind.CLIP)
-	var resume := _RecordingResume.new(recorder, settings.max_recorded_frames, settings.max_recording_duration)
+	_recording_handed = recorder != null and included.any(func(a: BHAttachments.BHAttachment) -> bool: return a.kind == BHAttachments.BHKind.CLIP)
+	var resume := BHRecordingResume.new(recorder, settings.max_recorded_frames, settings.max_recording_duration)
 	# Through lambdas that hold it: a bare method reference would not, and nothing else does.
 	options.save_recording = func() -> String: return resume.save()
 
-	var client: IssueClient = make_issue_client.call(_s.report_type, _ask_for_email) if make_issue_client.is_valid() \
+	var client: BHIssueClient = make_issue_client.call(_s.report_type, _ask_for_email) if make_issue_client.is_valid() \
 			else _default_issue_client(_s.report_type, _ask_for_email)
 
 	_detach()
-	_submission = Submission.new()
+	_submission = BHSubmission.new()
 	_submission.state_changed.connect(_on_submission_state_changed)
 	_submission.attachment_upload_changed.connect(_on_attachment_upload_changed)
 	_submission.reporter_email_done.connect(_on_reporter_email_done)
@@ -1205,15 +1205,15 @@ func submit_report() -> void:
 
 
 ## The HTTP client for the project in the settings.
-func _default_issue_client(report_type: ReportType, ask: bool) -> IssueClient:
-	var target := HttpIssueClient.ApiTarget.from_settings(settings)
-	if report_type == ReportType.BUG:
-		return HttpIssueClient.BugClient.new(target, ask)
-	return HttpIssueClient.FeatureRequestClient.new(target)
+func _default_issue_client(report_type: BHReportType, ask: bool) -> BHIssueClient:
+	var target := BHHttpIssueClient.BHApiTarget.from_settings(settings)
+	if report_type == BHReportType.BUG:
+		return BHHttpIssueClient.BHBugClient.new(target, ask)
+	return BHHttpIssueClient.BHFeatureRequestClient.new(target)
 
 
 ## Restarts the recorder once, after the send saved the recording or failed before it.
-class _RecordingResume:
+class BHRecordingResume:
 	var _recorder: Object
 	var _fps: int
 	var _seconds: int
@@ -1237,7 +1237,7 @@ class _RecordingResume:
 			_recorder.start_recording(_fps, _seconds)
 
 	func on_state_changed(changed: RefCounted) -> void:
-		if changed.get_state() == Model.SubmissionState.FAILED:
+		if changed.get_state() == BHModel.BHSubmissionState.FAILED:
 			resume()
 
 
@@ -1249,9 +1249,9 @@ func _on_submission_state_changed(changed: RefCounted) -> void:
 		_recording_handed = false
 		_email_note = tr("Couldn't finish sending. BetaHub publishes the report within minutes.")
 		_email_note_is_error = false
-	elif changed.get_state() == Model.SubmissionState.FAILED:
+	elif changed.get_state() == BHModel.BHSubmissionState.FAILED:
 		_s.submission_error = changed.get_error()
-		_local_screen = Screen.COMPOSE
+		_local_screen = BHScreen.COMPOSE
 		# Nothing reached BetaHub: the form keeps its screenshot, and a retry starts a new report.
 		_screenshot_handed = false
 		_recording_handed = false
@@ -1283,7 +1283,7 @@ func _detach() -> void:
 			[_submission.reporter_email_done, _on_reporter_email_done]]:
 		if (connection[0] as Signal).is_connected(connection[1]):
 			(connection[0] as Signal).disconnect(connection[1])
-	if _submission.get_state() == Model.SubmissionState.FAILED and not _submission.is_sent_despite_failure():
+	if _submission.get_state() == BHModel.BHSubmissionState.FAILED and not _submission.is_sent_despite_failure():
 		_submission = null
 
 
@@ -1306,7 +1306,7 @@ func _process(delta: float) -> void:
 		if now["typing"] and not now["email"]:
 			_s.focus.focus_field(now["field"])
 		if now["typing"] and now["email"]:
-			_s.sent_focus = Model.SentFocus.EMAIL
+			_s.sent_focus = BHModel.BHSentFocus.EMAIL
 		render()
 	if _scroll_log_to_end and _log_scroll_end() > 0.0:
 		_scroll_log_to_end = false
@@ -1333,35 +1333,35 @@ func _update_pane_sizes() -> void:
 	var width := n("PaneSize").size.x
 	if width > 0.0:
 		var height := roundf(width * PANE_ASPECT)
-		if not is_equal_approx(View.size_override(n("PaneSize"), "h"), height):
-			View.set_size_override(n("PaneSize"), "h", height)
-	for pane: PaneView in [_side_pane, _full_pane]:
+		if not is_equal_approx(BHView.size_override(n("PaneSize"), "h"), height):
+			BHView.set_size_override(n("PaneSize"), "h", height)
+	for pane: BHPaneView in [_side_pane, _full_pane]:
 		var area := pane.area.size
 		if pane.is_image and _screenshot_texture != null and area.x > 0 and not area.is_equal_approx(pane.fitted_area):
 			pane.fitted_area = area
-			View.fit_image(pane.image, pane.image_size, _screenshot_texture, area, true)
+			BHView.fit_image(pane.image, pane.image_size, _screenshot_texture, area, true)
 
 
 func _update_hover() -> void:
-	var compose := _s.screen == Screen.COMPOSE and _s.configured
+	var compose := _s.screen == BHScreen.COMPOSE and _s.configured
 	var p := get_viewport().get_mouse_position() if _pointer else Vector2(-1, -1)
-	var on := func(node_name: String) -> bool: return _pointer and View.is_under(n(node_name), p)
-	View.set_class(n("TypeRowBox"), "row--hover", compose and on.call("TypeRowBox"))
-	View.set_class(n("TermsRowBox"), "row--hover", compose and on.call("TermsRowBox"))
-	View.set_class(n("TermsCheckBox"), "check--hover", compose and on.call("TermsCheck"))
+	var on := func(node_name: String) -> bool: return _pointer and BHView.is_under(n(node_name), p)
+	BHView.set_class(n("TypeRowBox"), "row--hover", compose and on.call("TypeRowBox"))
+	BHView.set_class(n("TermsRowBox"), "row--hover", compose and on.call("TermsRowBox"))
+	BHView.set_class(n("TermsCheckBox"), "check--hover", compose and on.call("TermsCheck"))
 	# Only the value not chosen reacts: the chosen one is filled already.
-	View.set_class(n("TypeBugText"), "switch-text--hover", compose and _s.report_type != ReportType.BUG and on.call("TypeBug"))
-	View.set_class(n("TypeSuggestionText"), "switch-text--hover",
-			compose and _s.report_type != ReportType.SUGGESTION and on.call("TypeSuggestion"))
-	View.set_class(n("DescriptionBox"), "box--hover", compose and on.call("DescriptionBox"))
-	View.set_class(n("StepsBox"), "box--hover", compose and on.call("StepsBox"))
-	View.set_class(n("EmailBox"), "box--hover", _s.screen == Screen.SENT and _s.can_email and on.call("EmailBox"))
-	View.set_class(n("LinkRowBox"), "row--hover", _s.screen == Screen.SENT and on.call("LinkRowBox"))
-	View.set_class(n("CaptionAction"), "caption-action--hover", _pane_shows_attachment() and on.call("CaptionAction"))
+	BHView.set_class(n("TypeBugText"), "switch-text--hover", compose and _s.report_type != BHReportType.BUG and on.call("TypeBug"))
+	BHView.set_class(n("TypeSuggestionText"), "switch-text--hover",
+			compose and _s.report_type != BHReportType.SUGGESTION and on.call("TypeSuggestion"))
+	BHView.set_class(n("DescriptionBox"), "box--hover", compose and on.call("DescriptionBox"))
+	BHView.set_class(n("StepsBox"), "box--hover", compose and on.call("StepsBox"))
+	BHView.set_class(n("EmailBox"), "box--hover", _s.screen == BHScreen.SENT and _s.can_email and on.call("EmailBox"))
+	BHView.set_class(n("LinkRowBox"), "row--hover", _s.screen == BHScreen.SENT and on.call("LinkRowBox"))
+	BHView.set_class(n("CaptionAction"), "caption-action--hover", _pane_shows_attachment() and on.call("CaptionAction"))
 	for side in _prompt_widgets:
 		for item in _prompt_widgets[side]:
-			item.set_hover(_pointer and View.is_under(item.root, p))
-	for tabs: Widgets.Tabs in [_head_tabs, _preview_tabs]:
+			item.set_hover(_pointer and BHView.is_under(item.root, p))
+	for tabs: BHWidgets.BHTabs in [_head_tabs, _preview_tabs]:
 		tabs.set_hover(tabs.tab_at(p) if _pointer else -1)
 	for row in _row_widgets + _preview_row_widgets:
 		row.update_hover(p, _pointer and row.is_under(p))
@@ -1372,9 +1372,9 @@ func _update_hover() -> void:
 ## Brings every node in line with the state.
 func render() -> void:
 	_sync_state()
-	var preview := _s.screen == Screen.PREVIEW and _visible_count() > 0
-	View.show(n("Screen"), not preview)
-	View.show(n("Preview"), preview)
+	var preview := _s.screen == BHScreen.PREVIEW and _visible_count() > 0
+	BHView.show(n("Screen"), not preview)
+	BHView.show(n("Preview"), preview)
 	_render_header()
 	if preview:
 		_render_preview()
@@ -1389,7 +1389,7 @@ func render() -> void:
 
 ## Where the full-screen log is scrolled; true when that changed the prompts.
 func _update_log_edges() -> bool:
-	if _s.screen != Screen.PREVIEW or not _s.preview_is_log:
+	if _s.screen != BHScreen.PREVIEW or not _s.preview_is_log:
 		return false
 	var offset := float(_preview_log.scroll_vertical)
 	var top := offset <= SCROLL_EDGE_TOLERANCE
@@ -1404,86 +1404,86 @@ func _included_count() -> int:
 	return _s.attachment_included.count(true)
 
 
-func _set_text_tone(text: Control, base: String, tone: Model.Tone) -> void:
-	View.set_class(text, base + "--err", tone == Model.Tone.ERR)
-	View.set_class(text, base + "--warn", tone == Model.Tone.WARN)
+func _set_text_tone(text: Control, base: String, tone: BHModel.BHTone) -> void:
+	BHView.set_class(text, base + "--err", tone == BHModel.BHTone.ERR)
+	BHView.set_class(text, base + "--warn", tone == BHModel.BHTone.WARN)
 
 
-func _set_row_value(value: Label, row_value: Model.RowValue) -> void:
+func _set_row_value(value: Label, row_value: BHModel.BHRowValue) -> void:
 	value.text = row_value.text
-	View.set_class(value, "value--muted", row_value.tone == Model.Tone.MUTED)
-	View.set_class(value, "value--ok", row_value.tone == Model.Tone.OK)
-	View.set_class(value, "value--warn", row_value.tone == Model.Tone.WARN)
-	View.set_class(value, "value--err", row_value.tone == Model.Tone.ERR)
+	BHView.set_class(value, "value--muted", row_value.tone == BHModel.BHTone.MUTED)
+	BHView.set_class(value, "value--ok", row_value.tone == BHModel.BHTone.OK)
+	BHView.set_class(value, "value--warn", row_value.tone == BHModel.BHTone.WARN)
+	BHView.set_class(value, "value--err", row_value.tone == BHModel.BHTone.ERR)
 
 
 func _render_header() -> void:
-	var h := Model.header(_s)
-	View.show(n("Title"), not h.tabs)
-	View.show(n("TabsSlot"), h.tabs)
+	var h := BHModel.header(_s)
+	BHView.show(n("Title"), not h.tabs)
+	BHView.show(n("TabsSlot"), h.tabs)
 	_set_text("Title", h.title)
 	_set_text("Subtitle", h.subtitle)
 	_set_text_tone(n("Title"), "title", h.tone)
 	_set_text_tone(n("Subtitle"), "sub", h.tone)
-	var report_label := Model.report_title(_s.report_type)
-	_head_tabs.show_tabs(Model.Tab.REPORT, report_label, _included_count(), _glyph_set)
-	_preview_tabs.show_tabs(Model.Tab.ATTACHMENTS, report_label, _included_count(), _glyph_set)
+	var report_label := BHModel.report_title(_s.report_type)
+	_head_tabs.show_tabs(BHModel.BHTab.REPORT, report_label, _included_count(), _glyph_set)
+	_preview_tabs.show_tabs(BHModel.BHTab.ATTACHMENTS, report_label, _included_count(), _glyph_set)
 
 
-func _render_field(view: FieldView, tag: Model.TagText, focused: bool, editing: bool, has_text: bool) -> void:
+func _render_field(view: BHFieldView, tag: BHModel.BHTagText, focused: bool, editing: bool, has_text: bool) -> void:
 	var lit := focused or editing
-	View.set_class(view.label, "label--focused", lit)
-	View.set_class(view.tag, "tag--focused", lit)
-	View.set_class(view.tag, "tag--limit", tag.warn)
+	BHView.set_class(view.label, "label--focused", lit)
+	BHView.set_class(view.tag, "tag--focused", lit)
+	BHView.set_class(view.tag, "tag--limit", tag.warn)
 	view.tag.text = tag.text
-	View.set_class(view.box, "box--focused", lit)
-	View.set_visibility(view.glow, View.Vis.SHOWN if editing else View.Vis.HIDDEN)
-	View.set_visibility(view.hint, View.Vis.HIDDEN if editing or has_text else View.Vis.SHOWN)
+	BHView.set_class(view.box, "box--focused", lit)
+	BHView.set_visibility(view.glow, BHView.BHVis.SHOWN if editing else BHView.BHVis.HIDDEN)
+	BHView.set_visibility(view.hint, BHView.BHVis.HIDDEN if editing or has_text else BHView.BHVis.SHOWN)
 
 
 func _render_form() -> void:
-	var sent := _s.screen == Screen.SENT
-	View.show(n("Form"), not sent)
-	View.show(n("Sent"), sent)
-	View.show(n("Attachments"), not sent)
-	View.show(n("SentWith"), sent)
+	var sent := _s.screen == BHScreen.SENT
+	BHView.show(n("Form"), not sent)
+	BHView.show(n("Sent"), sent)
+	BHView.show(n("Attachments"), not sent)
+	BHView.show(n("SentWith"), sent)
 	if sent:
 		return
-	View.set_opacity(n("Form"), LOCKED_OPACITY if Model.is_locked(_s) else 1.0)
-	var compose := _s.screen == Screen.COMPOSE and _s.configured
+	BHView.set_opacity(n("Form"), LOCKED_OPACITY if BHModel.is_locked(_s) else 1.0)
+	var compose := _s.screen == BHScreen.COMPOSE and _s.configured
 	var on_field := compose and _s.focus.on_field()
-	var focused := func(field: Field) -> bool: return on_field and not _s.typing and _s.focus.field() == field
-	var editing := func(field: Field) -> bool: return compose and _s.typing and not _s.typing_email and _s.typing_field == field
+	var focused := func(field: BHField) -> bool: return on_field and not _s.typing and _s.focus.field() == field
+	var editing := func(field: BHField) -> bool: return compose and _s.typing and not _s.typing_email and _s.typing_field == field
 
-	var bug := _s.report_type == ReportType.BUG
-	_set_text("DescriptionLabel", Model.description_label(_s.report_type))
-	_set_text("DescriptionHint", Model.description_prompt(_s.report_type))
-	View.set_class(n("TypeBug"), "switch-option--on", bug)
-	View.set_class(n("TypeBugText"), "switch-text--on", bug)
-	View.set_class(n("TypeSuggestion"), "switch-option--on", not bug)
-	View.set_class(n("TypeSuggestionText"), "switch-text--on", not bug)
-	View.set_class(n("TypeRowBox"), "row--focused", focused.call(Field.TYPE))
-	View.set_class(n("TypeName"), "row-name--focused", focused.call(Field.TYPE))
+	var bug := _s.report_type == BHReportType.BUG
+	_set_text("DescriptionLabel", BHModel.description_label(_s.report_type))
+	_set_text("DescriptionHint", BHModel.description_prompt(_s.report_type))
+	BHView.set_class(n("TypeBug"), "switch-option--on", bug)
+	BHView.set_class(n("TypeBugText"), "switch-text--on", bug)
+	BHView.set_class(n("TypeSuggestion"), "switch-option--on", not bug)
+	BHView.set_class(n("TypeSuggestionText"), "switch-text--on", not bug)
+	BHView.set_class(n("TypeRowBox"), "row--focused", focused.call(BHField.TYPE))
+	BHView.set_class(n("TypeName"), "row-name--focused", focused.call(BHField.TYPE))
 
-	_render_field(_description_view, Model.description_tag(_s), focused.call(Field.DESCRIPTION),
-			editing.call(Field.DESCRIPTION), _s.description != "")
-	var note := Model.description_note(_s)
+	_render_field(_description_view, BHModel.description_tag(_s), focused.call(BHField.DESCRIPTION),
+			editing.call(BHField.DESCRIPTION), _s.description != "")
+	var note := BHModel.description_note(_s)
 	_set_text("DescriptionNote", note)
-	View.show(n("DescriptionNote"), note != "")
+	BHView.show(n("DescriptionNote"), note != "")
 	_description_input.editable = compose
-	View.show(n("StepsField"), bug)
-	_render_field(_steps_view, Model.steps_tag(_s), focused.call(Field.STEPS), editing.call(Field.STEPS), _s.steps != "")
+	BHView.show(n("StepsField"), bug)
+	_render_field(_steps_view, BHModel.steps_tag(_s), focused.call(BHField.STEPS), editing.call(BHField.STEPS), _s.steps != "")
 	_steps_input.editable = compose
 
-	View.show(n("TermsRow"), _s.terms_required)
-	View.set_class(n("TermsRowBox"), "row--focused", focused.call(Field.TERMS))
-	View.set_class(n("TermsName"), "row-name--focused", focused.call(Field.TERMS))
-	View.set_class(n("TermsName"), "row-name--off", not _s.terms_accepted)
-	View.set_class(n("TermsCheckBox"), "check--on", _s.terms_accepted)
-	View.set_class(n("TermsCheckMark"), "check-mark--on", _s.terms_accepted)
-	var terms_note := Model.terms_note(_s)
+	BHView.show(n("TermsRow"), _s.terms_required)
+	BHView.set_class(n("TermsRowBox"), "row--focused", focused.call(BHField.TERMS))
+	BHView.set_class(n("TermsName"), "row-name--focused", focused.call(BHField.TERMS))
+	BHView.set_class(n("TermsName"), "row-name--off", not _s.terms_accepted)
+	BHView.set_class(n("TermsCheckBox"), "check--on", _s.terms_accepted)
+	BHView.set_class(n("TermsCheckMark"), "check-mark--on", _s.terms_accepted)
+	var terms_note := BHModel.terms_note(_s)
 	_set_text("TermsNote", terms_note)
-	View.show(n("TermsNote"), terms_note != "")
+	BHView.show(n("TermsNote"), terms_note != "")
 
 
 func _rebuild_rows() -> void:
@@ -1493,97 +1493,97 @@ func _rebuild_rows() -> void:
 	_built_row_count = _visible_count()
 	_built_two_columns = two
 	var rows := n("Rows")
-	View.clear_children(rows)
+	BHView.clear_children(rows)
 	_row_widgets.clear()
 	for i in _visible_count():
-		var row := Widgets.AttachmentRow.new()
+		var row := BHWidgets.BHAttachmentRow.new()
 		row.set_theme(_theme)
 		row.set_two_columns(two)
 		row.set_texts(_visible_item(i).name, _visible_item(i).meta)
 		_row_widgets.append(row)
 	if not two:
 		for row in _row_widgets:
-			View.set_slot(row.root, {"pad": [0, 0, 0, ROW_GAP]})
+			BHView.set_slot(row.root, {"pad": [0, 0, 0, ROW_GAP]})
 			rows.add_child(row.root)
 		return
 	for i in range(0, _row_widgets.size(), 2):
-		var line := View.row_box()
-		View.set_slot(line, {"pad": [0, 0, 0, ROW_GAP]})
+		var line := BHView.row_box()
+		BHView.set_slot(line, {"pad": [0, 0, 0, ROW_GAP]})
 		rows.add_child(line)
-		View.set_slot(_row_widgets[i].root, {"fill": TWO_COLUMN_SHARE})
+		BHView.set_slot(_row_widgets[i].root, {"fill": TWO_COLUMN_SHARE})
 		line.add_child(_row_widgets[i].root)
 		var paired := i + 1 < _row_widgets.size()
-		line.add_child(View.spacer(TWO_COLUMN_GAP if paired else ALL_SHARES - TWO_COLUMN_SHARE))
+		line.add_child(BHView.spacer(TWO_COLUMN_GAP if paired else ALL_SHARES - TWO_COLUMN_SHARE))
 		if paired:
-			View.set_slot(_row_widgets[i + 1].root, {"fill": TWO_COLUMN_SHARE})
+			BHView.set_slot(_row_widgets[i + 1].root, {"fill": TWO_COLUMN_SHARE})
 			line.add_child(_row_widgets[i + 1].root)
 
 
 func _render_rows() -> void:
 	_sync_state()
 	_rebuild_rows()
-	var compose := _s.screen == Screen.COMPOSE and _s.configured
-	var uploading := _s.screen == Screen.UPLOADING
-	View.set_opacity(n("Rows"), LOCKED_OPACITY if Model.is_locked(_s) else 1.0)
+	var compose := _s.screen == BHScreen.COMPOSE and _s.configured
+	var uploading := _s.screen == BHScreen.UPLOADING
+	BHView.set_opacity(n("Rows"), LOCKED_OPACITY if BHModel.is_locked(_s) else 1.0)
 	for i in _row_widgets.size():
 		var item := _visible_item(i)
 		var included := _attachments.is_included(item.id)
-		var upload: Model.UploadState = _submission.get_upload(item.id) if uploading and _submission != null else null
-		var row: Widgets.AttachmentRow = _row_widgets[i]
-		row.set_value(Model.upload_value(included, upload) if upload != null else Model.included_value(included))
+		var upload: BHModel.BHUploadState = _submission.get_upload(item.id) if uploading and _submission != null else null
+		var row: BHWidgets.BHAttachmentRow = _row_widgets[i]
+		row.set_value(BHModel.upload_value(included, upload) if upload != null else BHModel.included_value(included))
 		row.set_included(included)
 		row.set_focused(compose and not _s.typing and not _s.focus.on_field() and _s.focus.attachment() == i)
 		row.set_interactive(compose)
 	_set_text("GroupCount", (tr("%d of %d") % [_included_count(), _visible_count()]).to_upper())
 
 
-func _fill_pane_with(pane: PaneView, item: Attachments.Attachment, full_screen: bool) -> void:
-	View.show(pane.image, false)
-	View.show(pane.image_size, false)
-	View.show(pane.empty, false)
-	View.show(pane.frames, false)
-	View.show(pane.log, false)
-	View.clear_children(pane.frames)
-	View.clear_children(pane.log_lines)
+func _fill_pane_with(pane: BHPaneView, item: BHAttachments.BHAttachment, full_screen: bool) -> void:
+	BHView.show(pane.image, false)
+	BHView.show(pane.image_size, false)
+	BHView.show(pane.empty, false)
+	BHView.show(pane.frames, false)
+	BHView.show(pane.log, false)
+	BHView.clear_children(pane.frames)
+	BHView.clear_children(pane.log_lines)
 	pane.clip_frames.clear()
 	pane.is_image = false
 	pane.fitted_area = Vector2.ZERO
 	var show_empty := func(text: String) -> void:
 		pane.empty.text = text
-		View.show(pane.empty, true)
+		BHView.show(pane.empty, true)
 
-	if item == null or item.id == Attachments.SCREENSHOT:
+	if item == null or item.id == BHAttachments.SCREENSHOT:
 		if _screenshot_texture != null:
 			pane.is_image = true
-			View.show(pane.image_size, true)
-			View.show(pane.image, true)
+			BHView.show(pane.image_size, true)
+			BHView.show(pane.image, true)
 		else:
 			show_empty.call(tr("No screenshot this time"))
 		return
-	if item.kind == Attachments.Kind.CLIP:
+	if item.kind == BHAttachments.BHKind.CLIP:
 		if _thumbnail_textures.is_empty():
 			show_empty.call(tr("Frames appear after a few seconds of play"))
 			return
-		View.show(pane.frames, true)
+		BHView.show(pane.frames, true)
 		var cells := FRAMES_PER_ROW * FRAME_ROWS
 		var first := maxi(0, _thumbnail_textures.size() - cells)
 		for cell in cells:
-			var frame := Widgets.ClipFrame.new()
+			var frame := BHWidgets.BHClipFrame.new()
 			var index := first + cell
 			if index < _thumbnail_textures.size():
 				frame.set_theme(_theme)
 				# As in the Unity widget: time into the clip, from the oldest frame shown.
-				var time := Model.format_duration(roundi(_thumbnail_times[index] - _thumbnail_times[first]))
+				var time := BHModel.format_duration(roundi(_thumbnail_times[index] - _thumbnail_times[first]))
 				frame.show_frame(_thumbnail_textures[index], time, index == _thumbnail_textures.size() - 1, full_screen)
 			else:
-				View.set_visibility(frame.root, View.Vis.HIDDEN)
+				BHView.set_visibility(frame.root, BHView.BHVis.HIDDEN)
 			@warning_ignore("integer_division")
-			View.set_slot(frame.root, {"row": cell / FRAMES_PER_ROW, "column": cell % FRAMES_PER_ROW, "h": "fill", "v": "fill"})
+			BHView.set_slot(frame.root, {"row": cell / FRAMES_PER_ROW, "column": cell % FRAMES_PER_ROW, "h": "fill", "v": "fill"})
 			pane.frames.add_child(frame.root)
 			pane.clip_frames.append(frame)
 		return
-	if item.kind == Attachments.Kind.LOG:
-		_show_lines(pane, item.text_content, full_screen, FULL_SCREEN_LOG_LINES if full_screen else Model.LOG_TAIL_LINES)
+	if item.kind == BHAttachments.BHKind.LOG:
+		_show_lines(pane, item.text_content, full_screen, FULL_SCREEN_LOG_LINES if full_screen else BHModel.LOG_TAIL_LINES)
 		if full_screen:
 			_scroll_log_to_end = true
 		return
@@ -1591,13 +1591,13 @@ func _fill_pane_with(pane: PaneView, item: Attachments.Attachment, full_screen: 
 
 
 ## Text shown line by line in a pane, as the game log is.
-func _show_lines(pane: PaneView, text: String, full_screen: bool, max_lines: int) -> void:
-	View.show(pane.log, true)
-	for line in Model.log_tail(text, max_lines):
-		var line_widget := Widgets.LogLine.new()
+func _show_lines(pane: BHPaneView, text: String, full_screen: bool, max_lines: int) -> void:
+	BHView.show(pane.log, true)
+	for line in BHModel.log_tail(text, max_lines):
+		var line_widget := BHWidgets.BHLogLine.new()
 		line_widget.set_theme(_theme)
-		line_widget.show_line(line, Model.log_line_tone(line), full_screen)
-		View.set_slot(line_widget.root, {"pad": [0, 0, 0, LOG_LINE_GAP]})
+		line_widget.show_line(line, BHModel.log_line_tone(line), full_screen)
+		BHView.set_slot(line_widget.root, {"pad": [0, 0, 0, LOG_LINE_GAP]})
 		pane.log_lines.add_child(line_widget.root)
 
 
@@ -1611,11 +1611,11 @@ func _render_pane() -> void:
 		_set_text("CaptionLeft", (item.name if item.meta == "" else item.name + SEPARATOR + item.meta).to_upper())
 		_set_text("CaptionRightText", tr("Attachments"))
 		_render_caption_glyph()
-		View.show(n("CaptionGlyph"), true)
+		BHView.show(n("CaptionGlyph"), true)
 	else:
 		_set_text("CaptionLeft", tr("YOUR SCREENSHOT · THIS FRAME"))
 		_set_text("CaptionRightText", _capture_time)
-		View.show(n("CaptionGlyph"), false)
+		BHView.show(n("CaptionGlyph"), false)
 
 
 func _render_caption_glyph() -> void:
@@ -1623,24 +1623,24 @@ func _render_caption_glyph() -> void:
 		return
 	_caption_glyph_built = true
 	_caption_glyph_set = _glyph_set
-	View.clear_children(n("CaptionGlyph"))
-	Widgets.Glyph.add_to(n("CaptionGlyph"), Action.ALT, _glyph_set)
+	BHView.clear_children(n("CaptionGlyph"))
+	BHWidgets.BHGlyph.add_to(n("CaptionGlyph"), BHAction.ALT, _glyph_set)
 
 
 func _render_sent() -> void:
-	if _s.screen != Screen.SENT:
+	if _s.screen != BHScreen.SENT:
 		return
-	_set_text("LinkName", Model.link_name(_s.report_type))
-	_set_text("SentWithLabel", Model.sent_with_label(_s.report_type))
+	_set_text("LinkName", BHModel.link_name(_s.report_type))
+	_set_text("SentWithLabel", BHModel.sent_with_label(_s.report_type))
 	var show_email := _s.can_email or _pending_email != ""
-	View.show(n("EmailField"), show_email)
-	View.show(n("SentNote"), show_email or _email_note != "")
+	BHView.show(n("EmailField"), show_email)
+	BHView.show(n("SentNote"), show_email or _email_note != "")
 	var editing := _s.typing and _s.typing_email
-	_render_field(_email_view, Model.email_tag(_s), _s.can_email and not editing and _s.sent_focus == Model.SentFocus.EMAIL,
+	_render_field(_email_view, BHModel.email_tag(_s), _s.can_email and not editing and _s.sent_focus == BHModel.BHSentFocus.EMAIL,
 			editing, _s.email != "")
-	var link_focused := Model.link_focused(_s)
-	View.set_class(n("LinkRowBox"), "row--focused", link_focused)
-	View.set_class(n("LinkName"), "row-name--focused", link_focused)
+	var link_focused := BHModel.link_focused(_s)
+	BHView.set_class(n("LinkRowBox"), "row--focused", link_focused)
+	BHView.set_class(n("LinkName"), "row-name--focused", link_focused)
 	_email_input.editable = _s.can_email
 
 	var note := _email_note
@@ -1648,9 +1648,9 @@ func _render_sent() -> void:
 		note = tr("One email when it's fixed. Nothing else, no account.") if _pending_email == "" \
 				else tr("We'll email %s when it's fixed.") % _pending_email
 	_set_text("SentNote", note)
-	View.set_class(n("SentNote"), "note--err", _email_note_is_error)
-	_set_row_value(n("LinkValue"), Model.RowValue.new(tr("LINK COPIED"), Model.Tone.OK) if _link_copied
-			else Model.RowValue.new(tr("COPY"), Model.Tone.ACCENT))
+	BHView.set_class(n("SentNote"), "note--err", _email_note_is_error)
+	_set_row_value(n("LinkValue"), BHModel.BHRowValue.new(tr("LINK COPIED"), BHModel.BHTone.OK) if _link_copied
+			else BHModel.BHRowValue.new(tr("COPY"), BHModel.BHTone.ACCENT))
 
 	var names := PackedStringArray()
 	for i in _visible_count():
@@ -1663,12 +1663,12 @@ func _render_sent() -> void:
 func _render_preview() -> void:
 	var item := _visible_item(_preview_index)
 	var describe := ""
-	if item.id == Attachments.SCREENSHOT:
+	if item.id == BHAttachments.SCREENSHOT:
 		describe = tr("%d × %d · the frame under this form") % [_screenshot_texture.get_width(), _screenshot_texture.get_height()] \
 				if _screenshot_texture != null else tr("The frame under this form")
-	elif item.kind == Attachments.Kind.CLIP:
+	elif item.kind == BHAttachments.BHKind.CLIP:
 		describe = tr("One frame every 10 s · ends when you opened this")
-	elif item.kind == Attachments.Kind.LOG:
+	elif item.kind == BHAttachments.BHKind.LOG:
 		describe = tr("Last lines · the full file is sent")
 	else:
 		describe = tr("Added by the game")
@@ -1677,18 +1677,18 @@ func _render_preview() -> void:
 	_set_text("PreviewCount", (tr("%d of %d") % [_preview_index + 1, _visible_count()]).to_upper())
 
 	if _preview_row_widgets.size() != _visible_count():
-		View.clear_children(n("PreviewList"))
+		BHView.clear_children(n("PreviewList"))
 		_preview_row_widgets.clear()
 		for i in _visible_count():
-			var row := Widgets.AttachmentRow.new()
+			var row := BHWidgets.BHAttachmentRow.new()
 			row.set_theme(_theme)
 			row.set_texts(_visible_item(i).name, "")
 			_preview_row_widgets.append(row)
-			View.set_slot(row.root, {"pad": [0, 0, 0, ROW_GAP]})
+			BHView.set_slot(row.root, {"pad": [0, 0, 0, ROW_GAP]})
 			n("PreviewList").add_child(row.root)
 	for i in _preview_row_widgets.size():
-		var row: Widgets.AttachmentRow = _preview_row_widgets[i]
-		row.set_value(Model.included_value(_s.attachment_included[i]))
+		var row: BHWidgets.BHAttachmentRow = _preview_row_widgets[i]
+		row.set_value(BHModel.included_value(_s.attachment_included[i]))
 		row.set_included(_s.attachment_included[i])
 		row.set_focused(i == _preview_index)
 	if item.id != _full_pane_key:
@@ -1697,21 +1697,21 @@ func _render_preview() -> void:
 
 
 func _render_prompts() -> void:
-	var bar := Model.prompts(_s)
+	var bar := BHModel.prompts(_s)
 	_render_prompt_side(n("PromptsLeft"), bar.left, false)
 	_render_prompt_side(n("PromptsRight"), bar.right, true)
 
 
-func _render_prompt_side(side: Control, items: Array[Model.Prompt], right: bool) -> void:
+func _render_prompt_side(side: Control, items: Array[BHModel.BHPrompt], right: bool) -> void:
 	var widgets: Array = _prompt_widgets[right]
 	while widgets.size() > items.size():
-		var gone: Widgets.PromptItem = widgets.pop_back()
+		var gone: BHWidgets.BHPromptItem = widgets.pop_back()
 		side.remove_child(gone.root)
 		gone.root.queue_free()
 	while widgets.size() < items.size():
-		var item := Widgets.PromptItem.new()
+		var item := BHWidgets.BHPromptItem.new()
 		item.set_theme(_theme)
-		View.set_slot(item.root, {"v": "center", "pad": [PROMPT_GAP, 0, 0, 0] if right else [0, 0, PROMPT_GAP, 0]})
+		BHView.set_slot(item.root, {"v": "center", "pad": [PROMPT_GAP, 0, 0, 0] if right else [0, 0, PROMPT_GAP, 0]})
 		side.add_child(item.root)
 		widgets.append(item)
 	for i in items.size():

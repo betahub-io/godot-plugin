@@ -2,11 +2,11 @@ extends Control
 ## Over the running game while a report finishes uploading, then briefly with the outcome. A port
 ## of Unreal's UBH_UploadToastWidget.
 
-const Model := preload("bh_report_model.gd")
-const View := preload("bh_view.gd")
-const Styler := preload("res://addons/betahub/ui/runtime/bh_styler.gd")
+const BHModel := preload("bh_report_model.gd")
+const BHView := preload("bh_view.gd")
+const BHStyler := preload("res://addons/betahub/ui/runtime/bh_styler.gd")
 const TOAST_SCENE := preload("res://addons/betahub/ui/generated/BH_UploadToast.tscn")
-const State := Model.SubmissionState
+const BHState := BHModel.BHSubmissionState
 
 const HOLD_SECONDS := 4.0
 const SPIN_DEGREES_PER_SECOND := 360.0
@@ -45,7 +45,7 @@ func _init() -> void:
 func observe(submission: RefCounted, theme: Variant) -> void:
 	_submission = submission
 	_theme = theme
-	Styler.set_theme(_widget, theme)
+	BHStyler.set_theme(_widget, theme)
 	_refresh()
 
 
@@ -56,23 +56,23 @@ func _node(node_name: String) -> Control:
 func _refresh() -> void:
 	if _submission == null:
 		return
-	var state: State = _submission.get_state()
+	var state: BHState = _submission.get_state()
 	# A bug whose own publish failed is still published by BetaHub: sent, not failed.
-	var done: bool = state == State.PUBLISHED or _submission.is_sent_despite_failure()
-	var failed := state == State.FAILED and not done
-	View.set_class(_node("Strip"), "toast-strip--ok", done)
-	View.set_class(_node("Strip"), "toast-strip--err", failed)
+	var done: bool = state == BHState.PUBLISHED or _submission.is_sent_despite_failure()
+	var failed := state == BHState.FAILED and not done
+	BHView.set_class(_node("Strip"), "toast-strip--ok", done)
+	BHView.set_class(_node("Strip"), "toast-strip--err", failed)
 	var title: Label = _node("Title")
 	var subtitle: Label = _node("Subtitle")
 	if failed or done:
 		title.text = tr("REPORT SENT") if done else tr("REPORT NOT SENT")
-		if state == State.PUBLISHED:
+		if state == BHState.PUBLISHED:
 			subtitle.text = tr("Thank you")
 		elif done:
 			subtitle.text = tr("BetaHub finishes it within minutes")
 		else:
 			subtitle.text = _submission.get_error()
-		_arc = View.token_color(_theme, View.TOKEN_OK if done else View.TOKEN_ERR)
+		_arc = BHView.token_color(_theme, BHView.TOKEN_OK if done else BHView.TOKEN_ERR)
 		_sweep = 1.0
 		_spinning = false
 		_spin_degrees = 0.0
@@ -80,7 +80,7 @@ func _refresh() -> void:
 			_hide_in = HOLD_SECONDS
 		return
 	title.text = tr("UPLOADING YOUR REPORT")
-	_arc = View.token_color(_theme, View.TOKEN_ACCENT)
+	_arc = BHView.token_color(_theme, BHView.TOKEN_ACCENT)
 	# Uploads done (or none to make) and the report still publishing: nothing left to measure.
 	_spinning = _submission.is_media_upload_complete()
 	if _spinning:
@@ -96,7 +96,7 @@ func _refresh() -> void:
 
 func _process(delta: float) -> void:
 	# Over a report screen it would cover the form (Unity hides it while the form shows).
-	View.set_visibility(_node("Root"), View.Vis.HIDDEN if report_screens_open > 0 else View.Vis.SHOWN)
+	BHView.set_visibility(_node("Root"), BHView.BHVis.HIDDEN if report_screens_open > 0 else BHView.BHVis.SHOWN)
 	_refresh()
 	if _spinning:
 		_spin_degrees = fmod(_spin_degrees + SPIN_DEGREES_PER_SECOND * delta, FULL_TURN_DEGREES)
@@ -108,5 +108,5 @@ func _process(delta: float) -> void:
 
 
 func _draw_ring() -> void:
-	if View.is_shown(_node("Root")):
-		View.draw_arc(_node("Ring"), _sweep, _spin_degrees, _arc, View.token_color(_theme, View.TOKEN_LINE))
+	if BHView.is_shown(_node("Root")):
+		BHView.draw_arc(_node("Ring"), _sweep, _spin_degrees, _arc, BHView.token_color(_theme, BHView.TOKEN_LINE))

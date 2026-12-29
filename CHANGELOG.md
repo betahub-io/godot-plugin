@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 (2026-12-29)
+
+- A game with its own class named `Settings`, `Toast`, `State` or another name the addon uses no longer breaks the
+  addon. The addon's own names now start with `BH`: if your code uses one, such as `Settings.MediaUploadMode`, add the
+  prefix (`BHSettings.BHMediaUploadMode`).
+- Closing the game while a report is on its way no longer crashes Godot.
+- Closing the game deletes the screenshots of the reports sent from it.
+
 ## 0.1.0 (2026-12-04)
 
 The first release: BetaHub's in-game report form for Godot 4.7, the same form as the Unity and Unreal plugins.

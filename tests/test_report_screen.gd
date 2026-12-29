@@ -5,8 +5,8 @@ extends "bh_test.gd"
 
 const Harness := preload("screen_harness.gd")
 const FakeClient := preload("fake_issue_client.gd")
-const Model := preload("res://addons/betahub/report/bh_report_model.gd")
-const View := preload("res://addons/betahub/report/bh_view.gd")
+const BHModel := preload("res://addons/betahub/report/bh_report_model.gd")
+const BHView := preload("res://addons/betahub/report/bh_view.gd")
 
 const LONG_ENOUGH := "The sword vanishes when I drop it on the bridge in the second level."
 
@@ -154,7 +154,7 @@ func short_of_minimum_says_why() -> void:
 	s.press(KEY_RIGHT)
 	await s.type_into("DescriptionInput", "The map should show where my friends are.")
 	check_false("no note before trying to send", s.shown("DescriptionNote"))
-	var warn := View.token_color("Dark", "--bh-warn")
+	var warn := BHView.token_color("Dark", "--bh-warn")
 	check("the count warns", s.font_color("DescriptionTag"), warn)
 
 	s.press(KEY_ENTER, true)
@@ -269,7 +269,7 @@ func pad_and_theme() -> void:
 
 	# Themes recolour the stylesheet's tokens.
 	s.screen.set_report_theme("Light")
-	check("title takes the light theme's text colour", s.font_color("Title"), View.token_color("Light", "--bh-text"))
+	check("title takes the light theme's text colour", s.font_color("Title"), BHView.token_color("Light", "--bh-text"))
 	await s.close()
 
 

@@ -10,7 +10,7 @@ const DESCRIPTION := "[BetaHub Godot addon test] An automated end-to-end check o
 const SETTLE_FRAMES := 10
 const TIMEOUT_MSEC := 180000
 const MSEC_PER_SECOND := 1000
-const State := preload("res://addons/betahub/report/bh_report_model.gd").SubmissionState
+const State := preload("res://addons/betahub/report/bh_report_model.gd").BHSubmissionState
 
 
 func _initialize() -> void:

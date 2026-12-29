@@ -2,7 +2,11 @@ extends "bh_test.gd"
 ## The "BetaHub" autoload in a running game: the log it captures, the shortcut, the form it opens.
 
 const Service := preload("res://addons/betahub/bh_service.gd")
-const Settings := preload("res://addons/betahub/bh_settings.gd")
+const BHSettings := preload("res://addons/betahub/bh_settings.gd")
+const BHSubmission := preload("res://addons/betahub/report/bh_report_submission.gd")
+const BHIssueClient := preload("res://addons/betahub/report/bh_issue_client.gd")
+const FakeClient := preload("fake_issue_client.gd")
+const Harness := preload("screen_harness.gd")
 const SETTLE_FRAMES := 3
 
 
@@ -12,17 +16,18 @@ func run_tests() -> void:
 	root.add_child(service)
 	await captures_the_log(service)
 	await shortcut_opens_the_form(service)
+	exit_lets_go_of_reports(service)
 	service.queue_free()
 	await process_frame
 
 
 func settings_by_name() -> void:
 	test("SettingsByName")
-	check("the shortcut is stored by its name", Settings.stored_value("shortcut_key", KEY_F12), "F12")
-	check("and read back as a key", Settings.runtime_value("shortcut_key", "F12"), KEY_F12)
+	check("the shortcut is stored by its name", BHSettings.stored_value("shortcut_key", KEY_F12), "F12")
+	check("and read back as a key", BHSettings.runtime_value("shortcut_key", "F12"), KEY_F12)
 	ProjectSettings.set_setting("betahub/shortcut_key", "F9")
 	ProjectSettings.set_setting("betahub/bug_min_length", 30)
-	var s: Settings = Settings.from_project_settings()
+	var s: BHSettings = BHSettings.from_project_settings()
 	check("the project's shortcut", s.shortcut_key, KEY_F9)
 	check("the project's minimum", s.bug_min_length, 30)
 	check("anything else keeps its default", s.suggestion_min_length, 80)
@@ -63,6 +68,23 @@ func shortcut_opens_the_form(service: Service) -> void:
 	check_true("and F12 opens a new one", service.is_report_form_open() and service._form != form)
 	service._form.close()
 	await process_frame
+
+
+## The game quits while a report is on its way. Held by a static past the scene tree, the report
+## would be freed as Godot tears the scripts down, and its callbacks crash Godot there.
+func exit_lets_go_of_reports(service: Service) -> void:
+	test("ExitLetsGoOfReports")
+	var submission := BHSubmission.new()
+	submission.start(FakeClient.new(), BHIssueClient.BHReportContent.new(), [])
+	var report: WeakRef = weakref(submission)
+	submission = null
+	# The form leaves a sent screenshot to the service, for Try again.
+	var shot := Harness.write_screenshot_to(ProjectSettings.globalize_path("user://bh_service_test_shot.png"))
+	service._screenshots.append(shot)
+	check_true("on its way: kept alive", report.get_ref() != null)
+	root.remove_child(service)
+	check_false("no screenshot left on the player's disk", FileAccess.file_exists(shot))
+	check_true("freed with the service", report.get_ref() == null)
 
 
 func press(keycode: Key) -> void:

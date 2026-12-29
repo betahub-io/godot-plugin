@@ -2,10 +2,10 @@ extends "bh_test.gd"
 ## The HTTP issue clients against a transport the test answers: what they ask BetaHub and S3, and
 ## what they make of the answers. Nothing leaves the machine.
 
-const Http := preload("res://addons/betahub/report/bh_http.gd")
+const BHHttp := preload("res://addons/betahub/report/bh_http.gd")
 const HttpClient := preload("res://addons/betahub/report/bh_http_issue_client.gd")
-const IssueClient := preload("res://addons/betahub/report/bh_issue_client.gd")
-const Attachments := preload("res://addons/betahub/report/bh_attachments.gd")
+const BHIssueClient := preload("res://addons/betahub/report/bh_issue_client.gd")
+const BHAttachments := preload("res://addons/betahub/report/bh_attachments.gd")
 
 const ENDPOINT := "https://app.betahub.io"
 const PROJECT := "pr-1"
@@ -16,7 +16,7 @@ const S3_URL := "https://bucket.s3.amazonaws.com/upload?sig=1"
 
 ## Records every request; answers them in order with the responses the test queued, at once, or
 ## when the test says (later = true), as a real network does after send() has returned.
-class FakeTransport extends Http.Transport:
+class FakeTransport extends BHHttp.BHTransport:
 	var requests: Array[Dictionary] = []
 	var answers: Array = []
 	var later := false
@@ -24,10 +24,10 @@ class FakeTransport extends Http.Transport:
 
 	func answer(code: int, body: Variant = {}) -> void:
 		var text: String = body if body is String else JSON.stringify(body)
-		answers.append(Http.Response.new(true, code, text.to_utf8_buffer()))
+		answers.append(BHHttp.BHResponse.new(true, code, text.to_utf8_buffer()))
 
 	func unreachable() -> void:
-		answers.append(Http.Response.new())
+		answers.append(BHHttp.BHResponse.new())
 
 	func send(method: HTTPClient.Method, url: String, headers: PackedStringArray, body: PackedByteArray,
 			_timeout_seconds: float, on_done: Callable) -> void:
@@ -66,24 +66,24 @@ func run_tests() -> void:
 	upload_answered_later()
 
 
-static func target() -> HttpClient.ApiTarget:
-	var t := HttpClient.ApiTarget.new()
+static func target() -> HttpClient.BHApiTarget:
+	var t := HttpClient.BHApiTarget.new()
 	t.endpoint = ENDPOINT
 	t.project_id = PROJECT
 	t.project_token = TOKEN
 	return t
 
 
-func drafted_bug(transport: FakeTransport) -> HttpClient.BugClient:
-	var client := HttpClient.BugClient.new(target(), true, transport)
+func drafted_bug(transport: FakeTransport) -> HttpClient.BHBugClient:
+	var client := HttpClient.BHBugClient.new(target(), true, transport)
 	transport.answer(201, {"id": "4821", "token": UPDATE_TOKEN, "url": "https://app.betahub.io/projects/pr-1/issues/g-4821"})
-	client.create_draft(IssueClient.ReportContent.new(), [], func(_r: IssueClient.DraftResult) -> void: pass)
+	client.create_draft(BHIssueClient.BHReportContent.new(), [], func(_r: BHIssueClient.BHDraftResult) -> void: pass)
 	return client
 
 
 func publish_body() -> void:
 	test("PublishBody")
-	var body := HttpClient.BugClient.publish_body
+	var body := HttpClient.BHBugClient.publish_body
 	check("asked, no email given: as before", body.call(false, true), "{\"email_my_report\": false}")
 	check("asked, email given", body.call(true, true), "{\"email_my_report\": true}")
 	check("not asked: nothing about email", body.call(false, false), "{}")
@@ -93,8 +93,8 @@ func publish_body() -> void:
 func draft_request() -> void:
 	test("DraftRequest")
 	var transport := FakeTransport.new()
-	var client := HttpClient.BugClient.new(target(), true, transport)
-	var content := IssueClient.ReportContent.new()
+	var client := HttpClient.BHBugClient.new(target(), true, transport)
+	var content := BHIssueClient.BHReportContent.new()
 	content.description = "The sword vanishes."
 	content.steps_to_reproduce = "1. Drop it"
 	content.release_label = "1.2.0"
@@ -102,7 +102,7 @@ func draft_request() -> void:
 	content.custom_fields = {"level": "bridge", "modes": ["coop", "solo"]}
 	transport.answer(201, {"id": "4821", "token": UPDATE_TOKEN, "url": "https://app.betahub.io/projects/pr-1/issues/g-4821"})
 	var results: Array = []
-	client.create_draft(content, [], func(r: IssueClient.DraftResult) -> void: results.append(r))
+	client.create_draft(content, [], func(r: BHIssueClient.BHDraftResult) -> void: results.append(r))
 	check("posted to the project's issues", transport.requests[0]["url"], ENDPOINT + "/projects/pr-1/issues.json")
 	check("as a form user", transport.header(0, "Authorization"), "FormUser " + TOKEN)
 	check("for the project", transport.header(0, "BetaHub-Project-ID"), PROJECT)
@@ -114,7 +114,7 @@ func draft_request() -> void:
 			["issue[extras][device_info][value]", "PC: Test CPU"], ["issue[extras][device_info][validation_mode]", "background"]]:
 		check_true("field %s = %s" % field, body.contains("name=\"%s\"\r\n\r\n%s\r\n" % field))
 	check_true("the form ends", body.ends_with("--\r\n"))
-	var r: IssueClient.DraftResult = results[0]
+	var r: BHIssueClient.BHDraftResult = results[0]
 	check("issue id", r.issue_id, "4821")
 	check("issue url", r.issue_url, "https://app.betahub.io/projects/pr-1/issues/g-4821")
 	check("no error", r.error, "")
@@ -126,9 +126,9 @@ func draft_errors() -> void:
 	var errors := func(answer: Callable) -> String:
 		var transport := FakeTransport.new()
 		answer.call(transport)
-		var client := HttpClient.BugClient.new(target(), true, transport)
+		var client := HttpClient.BHBugClient.new(target(), true, transport)
 		var out := [""]
-		client.create_draft(IssueClient.ReportContent.new(), [], func(r: IssueClient.DraftResult) -> void: out[0] = r.error)
+		client.create_draft(BHIssueClient.BHReportContent.new(), [], func(r: BHIssueClient.BHDraftResult) -> void: out[0] = r.error)
 		return out[0]
 	check("offline", errors.call(func(t: FakeTransport) -> void: t.unreachable()), HttpClient.UNREACHABLE)
 	check("BetaHub's own words", errors.call(func(t: FakeTransport) -> void:
@@ -147,7 +147,7 @@ func upload_through_s3() -> void:
 	var f := FileAccess.open(shot, FileAccess.WRITE)
 	f.store_string("jpeg")
 	f.close()
-	var a := Attachments.Attachment.new(Attachments.SCREENSHOT, "Screenshot", Attachments.Kind.IMAGE)
+	var a := BHAttachments.BHAttachment.new(BHAttachments.SCREENSHOT, "Screenshot", BHAttachments.BHKind.IMAGE)
 	a.file_path = shot
 	transport.answer(200, {"blob_signed_id": "blob-1", "direct_upload": {"url": S3_URL, "headers": {"Content-MD5": "abc", "Content-Type": "image/jpeg"}}})
 	transport.answer(200, "")
@@ -160,7 +160,7 @@ func upload_through_s3() -> void:
 	var ask: Dictionary = JSON.parse_string(transport.body_text(1))
 	check("the file's name", ask["filename"], "bh_http_test_shot.jpg")
 	check("its size", ask["byte_size"], 4)
-	check("its MD5, base64", ask["checksum"], HttpClient.S3Upload.checksum("jpeg".to_utf8_buffer()))
+	check("its MD5, base64", ask["checksum"], HttpClient.BHS3Upload.checksum("jpeg".to_utf8_buffer()))
 	check("MD5 of 'jpeg', base64, as Python's hashlib gives it", ask["checksum"], "q088y6dIV8Xyug1bfb9l4Q==")
 	check("its type", ask["content_type"], "image/jpeg")
 	check("puts the file to S3", transport.requests[2]["url"], S3_URL)
@@ -176,7 +176,7 @@ func upload_through_s3() -> void:
 
 func upload_failures() -> void:
 	test("UploadFailures")
-	var a := Attachments.Attachment.new("perf", "Performance", Attachments.Kind.FILE)
+	var a := BHAttachments.BHAttachment.new("perf", "Performance", BHAttachments.BHKind.FILE)
 	a.text_content = "fps,60"
 	var cases := [
 		["presigned refused", func(t: FakeTransport) -> void: t.answer(403, "no"), "Failed to get presigned URL: HTTP 403: no"],
@@ -197,7 +197,7 @@ func upload_failures() -> void:
 		var done := ["unset"]
 		client.upload(a, func(_p: float) -> void: pass, func(e: String) -> void: done[0] = e)
 		check(c[0], done[0], c[2])
-	var data := Attachments.Attachment.new("network", "Network", Attachments.Kind.DATA)
+	var data := BHAttachments.BHAttachment.new("network", "Network", BHAttachments.BHKind.DATA)
 	var transport := FakeTransport.new()
 	var client := drafted_bug(transport)
 	var done := ["unset"]
@@ -209,7 +209,7 @@ func log_text_uploads_as_a_file() -> void:
 	test("LogTextUploadsAsAFile")
 	var transport := FakeTransport.new()
 	var client := drafted_bug(transport)
-	var log := Attachments.Attachment.new(Attachments.GAME_LOG, "Game log", Attachments.Kind.LOG)
+	var log := BHAttachments.BHAttachment.new(BHAttachments.GAME_LOG, "Game log", BHAttachments.BHKind.LOG)
 	log.text_content = "LogTemp: Display: started\n"
 	transport.answer(200, {"blob_signed_id": "b", "direct_upload_url": S3_URL})
 	transport.answer(200, "")
@@ -222,7 +222,7 @@ func log_text_uploads_as_a_file() -> void:
 	check("the log's bytes", transport.body_text(2), "LogTemp: Display: started\n")
 
 	# A module's file keeps the name the report gives it, on BetaHub too.
-	var named := Attachments.Attachment.new("perf", "Performance", Attachments.Kind.FILE)
+	var named := BHAttachments.BHAttachment.new("perf", "Performance", BHAttachments.BHKind.FILE)
 	named.text_content = "fps,60"
 	named.upload_name = "performance.csv"
 	transport.answer(200, {"blob_signed_id": "b2", "direct_upload_url": S3_URL})
@@ -257,23 +257,23 @@ func email_and_publish() -> void:
 func feature_request() -> void:
 	test("FeatureRequest")
 	var transport := FakeTransport.new()
-	var client := HttpClient.FeatureRequestClient.new(target(), transport)
+	var client := HttpClient.BHFeatureRequestClient.new(target(), transport)
 	var shot := ProjectSettings.globalize_path("user://bh_http_test_idea.png")
 	var f := FileAccess.open(shot, FileAccess.WRITE)
 	f.store_string("png!")
 	f.close()
-	var a := Attachments.Attachment.new(Attachments.SCREENSHOT, "Screenshot", Attachments.Kind.IMAGE)
+	var a := BHAttachments.BHAttachment.new(BHAttachments.SCREENSHOT, "Screenshot", BHAttachments.BHKind.IMAGE)
 	a.file_path = shot
-	var content := IssueClient.ReportContent.new()
+	var content := BHIssueClient.BHReportContent.new()
 	content.description = "Show my friends on the map."
 	transport.answer(201, {"id": "77", "token": UPDATE_TOKEN, "url": "https://app.betahub.io/projects/pr-1/feature_requests/12"})
 	var results: Array = []
-	client.create_draft(content, [a], func(r: IssueClient.DraftResult) -> void: results.append(r))
+	client.create_draft(content, [a], func(r: BHIssueClient.BHDraftResult) -> void: results.append(r))
 	check("posted to the suggestions", transport.requests[0]["url"], ENDPOINT + "/projects/pr-1/feature_requests.json")
 	var body := transport.body_text(0)
 	check_true("the description", body.contains("name=\"feature_request[description]\"\r\n\r\nShow my friends on the map.\r\n"))
 	check_true("the screenshot as a file", body.contains("name=\"feature_request[files][]\"; filename=\"bh_http_test_idea.png\"\r\nContent-Type: image/png\r\n\r\npng!\r\n"))
-	var r: IssueClient.DraftResult = results[0]
+	var r: BHIssueClient.BHDraftResult = results[0]
 	check("the per-project id from the URL, not the global id", r.issue_id, "12")
 	transport.answer(200, {})
 	client.publish(false, func(_e: String) -> void: pass)
@@ -286,10 +286,10 @@ func feature_request() -> void:
 
 func custom_fields() -> void:
 	test("CustomFields")
-	var clean := HttpClient.Api.clean_custom_fields({"level": "bridge", "bad[name]": "x", "": "y", "empty": "",
+	var clean := HttpClient.BHApi.clean_custom_fields({"level": "bridge", "bad[name]": "x", "": "y", "empty": "",
 			"no_modes": [], "modes": ["coop"], "Level Name": "kept with a warning"})
 	check("what BetaHub can take", clean, {"level": "bridge", "modes": ["coop"], "Level Name": "kept with a warning"})
-	check("a multi-select as repeated fields", HttpClient.Api.form_fields("issue", {"modes": ["coop", "solo"]}),
+	check("a multi-select as repeated fields", HttpClient.BHApi.form_fields("issue", {"modes": ["coop", "solo"]}),
 			[["issue[custom][modes][]", "coop"], ["issue[custom][modes][]", "solo"]])
 
 
@@ -297,10 +297,10 @@ func numeric_ids() -> void:
 	test("NumericIds")
 	# BetaHub's draft reply gives the id as a JSON number.
 	var transport := FakeTransport.new()
-	var client := HttpClient.BugClient.new(target(), true, transport)
+	var client := HttpClient.BHBugClient.new(target(), true, transport)
 	transport.answer(201, "{\"id\": 1078778, \"token\": \"tkn-update\", \"url\": \"https://app.betahub.io/projects/pr-1/issues/g-1078778\"}")
 	var results: Array = []
-	client.create_draft(IssueClient.ReportContent.new(), [], func(r: IssueClient.DraftResult) -> void: results.append(r))
+	client.create_draft(BHIssueClient.BHReportContent.new(), [], func(r: BHIssueClient.BHDraftResult) -> void: results.append(r))
 	check("the id as BetaHub shows it", results[0].issue_id, "1078778")
 	check("the issue's address", client.issue_path(), ENDPOINT + "/projects/pr-1/issues/g-1078778")
 
@@ -311,7 +311,7 @@ func upload_answered_later() -> void:
 	var transport := FakeTransport.new()
 	var client := drafted_bug(transport)
 	transport.later = true
-	var log := Attachments.Attachment.new(Attachments.GAME_LOG, "Game log", Attachments.Kind.LOG)
+	var log := BHAttachments.BHAttachment.new(BHAttachments.GAME_LOG, "Game log", BHAttachments.BHKind.LOG)
 	log.text_content = "started"
 	transport.answer(200, {"blob_signed_id": "b", "direct_upload_url": S3_URL})
 	transport.answer(200, "")

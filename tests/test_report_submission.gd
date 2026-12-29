@@ -2,13 +2,13 @@ extends "bh_test.gd"
 ## The report's way to BetaHub, against a client the test answers by hand. A port of Unreal's
 ## BH_ReportSubmissionTest (BetaHub.Submission.*, BetaHub.Attachments.Set).
 
-const Submission := preload("res://addons/betahub/report/bh_report_submission.gd")
-const Attachments := preload("res://addons/betahub/report/bh_attachments.gd")
-const IssueClient := preload("res://addons/betahub/report/bh_issue_client.gd")
+const BHSubmission := preload("res://addons/betahub/report/bh_report_submission.gd")
+const BHAttachments := preload("res://addons/betahub/report/bh_attachments.gd")
+const BHIssueClient := preload("res://addons/betahub/report/bh_issue_client.gd")
 const FakeClient := preload("fake_issue_client.gd")
-const Model := preload("res://addons/betahub/report/bh_report_model.gd")
-const State := Model.SubmissionState
-const Upload := Model.UploadStatus
+const BHModel := preload("res://addons/betahub/report/bh_report_model.gd")
+const State := BHModel.BHSubmissionState
+const Upload := BHModel.BHUploadStatus
 
 const EMAIL_ADDRESS := "player@example.com"
 const SAVED_VIDEO_PATH := "C:/saved/gameplay.mp4"
@@ -16,22 +16,22 @@ const FILES_DIR := "user://bh_submission_test"
 
 
 class Harness:
-	var submission := Submission.new()
+	var submission := BHSubmission.new()
 	var client := FakeClient.new()
 	var states: Array[int] = []
 
 	func _init() -> void:
-		submission.state_changed.connect(func(s: Submission) -> void: states.append(s.get_state()))
+		submission.state_changed.connect(func(s: BHSubmission) -> void: states.append(s.get_state()))
 
-	func start(attachments: Array, options := Submission.Options.new()) -> void:
+	func start(attachments: Array, options := BHSubmission.BHOptions.new()) -> void:
 		submission.start(client, content(), attachments, options)
 
 	func status(id: String) -> int:
-		var u: Model.UploadState = submission.get_upload(id)
+		var u: BHModel.BHUploadState = submission.get_upload(id)
 		return u.status if u != null else Upload.FAILED
 
-	static func content() -> IssueClient.ReportContent:
-		var c := IssueClient.ReportContent.new()
+	static func content() -> BHIssueClient.BHReportContent:
+		var c := BHIssueClient.BHReportContent.new()
 		c.description = "The sword vanishes."
 		return c
 
@@ -58,14 +58,14 @@ func run_tests() -> void:
 	await released_when_done()
 
 
-static func attachment(id: String, kind: Attachments.Kind, path := "C:/file") -> Attachments.Attachment:
-	var a := Attachments.Attachment.new(id, id, kind)
+static func attachment(id: String, kind: BHAttachments.BHKind, path := "C:/file") -> BHAttachments.BHAttachment:
+	var a := BHAttachments.BHAttachment.new(id, id, kind)
 	a.file_path = path
 	return a
 
 
 static func two_attachments() -> Array:
-	return [attachment(Attachments.SCREENSHOT, Attachments.Kind.IMAGE), attachment(Attachments.GAME_LOG, Attachments.Kind.LOG)]
+	return [attachment(BHAttachments.SCREENSHOT, BHAttachments.BHKind.IMAGE), attachment(BHAttachments.GAME_LOG, BHAttachments.BHKind.LOG)]
 
 
 ## A real file the submission may take over, as the screenshot is.
@@ -77,8 +77,8 @@ static func write_owned_file(name: String) -> String:
 	return path
 
 
-static func owned_screenshot(path: String) -> Attachments.Attachment:
-	var a := attachment(Attachments.SCREENSHOT, Attachments.Kind.IMAGE, path)
+static func owned_screenshot(path: String) -> BHAttachments.BHAttachment:
+	var a := attachment(BHAttachments.SCREENSHOT, BHAttachments.BHKind.IMAGE, path)
 	a.remove_after_upload = true
 	return a
 
@@ -93,9 +93,9 @@ func background_flow() -> void:
 	check("issue id", h.submission.get_issue_id(), FakeClient.DRAFT_ID)
 	check("issue url", h.submission.get_issue_url(), FakeClient.DRAFT_URL)
 	check("one upload at a time", h.client.pending_uploads.size(), 1)
-	check("first upload is the first attachment", h.client.pending_uploads[0].id, Attachments.SCREENSHOT)
-	check("first is uploading", h.status(Attachments.SCREENSHOT), Upload.UPLOADING)
-	check("second is queued", h.status(Attachments.GAME_LOG), Upload.QUEUED)
+	check("first upload is the first attachment", h.client.pending_uploads[0].id, BHAttachments.SCREENSHOT)
+	check("first is uploading", h.status(BHAttachments.SCREENSHOT), Upload.UPLOADING)
+	check("second is queued", h.status(BHAttachments.GAME_LOG), Upload.QUEUED)
 	h.client.pending_uploads[0].progress.call(0.5)
 	check("mean progress", h.submission.get_upload_progress(), 0.25)
 	h.submission.publish(false)
@@ -103,7 +103,7 @@ func background_flow() -> void:
 	check_false("publish waits for uploads", h.client.calls.has("publish"))
 	h.client.complete_upload()
 	h.client.complete_upload()
-	check("both sent", h.status(Attachments.GAME_LOG), Upload.SENT)
+	check("both sent", h.status(BHAttachments.GAME_LOG), Upload.SENT)
 	check_true("publish sent after uploads", h.client.calls.has("publish"))
 	h.client.complete_publish()
 	check("published", h.submission.get_state(), State.PUBLISHED)
@@ -113,7 +113,7 @@ func background_flow() -> void:
 func wait_for_upload() -> void:
 	test("WaitForUpload")
 	var h := Harness.new()
-	var options := Submission.Options.new()
+	var options := BHSubmission.BHOptions.new()
 	options.wait_for_upload = true
 	h.start(two_attachments(), options)
 	h.client.complete_draft()
@@ -131,7 +131,7 @@ func email_before_publish() -> void:
 	h.client.complete_draft()
 	check_true("email allowed", h.submission.can_set_reporter_email())
 	var email_error := ["unset"]
-	h.submission.reporter_email_done.connect(func(_s: Submission, e: String) -> void: email_error[0] = e)
+	h.submission.reporter_email_done.connect(func(_s: BHSubmission, e: String) -> void: email_error[0] = e)
 	h.submission.set_reporter_email(EMAIL_ADDRESS)
 	h.submission.publish(true)
 	check_true("email sent", h.client.calls.has("email:" + EMAIL_ADDRESS))
@@ -241,7 +241,7 @@ func upload_failure_still_publishes() -> void:
 	h.start(two_attachments())
 	h.client.complete_draft()
 	h.client.complete_upload("S3 returned HTTP 500")
-	check("first failed", h.status(Attachments.SCREENSHOT), Upload.FAILED)
+	check("first failed", h.status(BHAttachments.SCREENSHOT), Upload.FAILED)
 	check("next one starts", h.client.pending_uploads.size(), 1)
 	h.client.complete_upload()
 	h.submission.publish(false)
@@ -265,13 +265,13 @@ func inline_auto_publish() -> void:
 	var h := Harness.new()
 	h.client.uploads = false
 	h.client.email = false
-	var options := Submission.Options.new()
+	var options := BHSubmission.BHOptions.new()
 	options.auto_publish = true
-	h.start([attachment(Attachments.SCREENSHOT, Attachments.Kind.IMAGE)], options)
+	h.start([attachment(BHAttachments.SCREENSHOT, BHAttachments.BHKind.IMAGE)], options)
 	check("screenshot sent with the draft", h.client.inline_seen.size(), 1)
-	check("queued until the draft lands", h.status(Attachments.SCREENSHOT), Upload.QUEUED)
+	check("queued until the draft lands", h.status(BHAttachments.SCREENSHOT), Upload.QUEUED)
 	h.client.complete_draft()
-	check("inline item sent", h.status(Attachments.SCREENSHOT), Upload.SENT)
+	check("inline item sent", h.status(BHAttachments.SCREENSHOT), Upload.SENT)
 	check("publishing by itself", h.submission.get_state(), State.PUBLISHING)
 	check_false("no email for this client", h.submission.can_set_reporter_email())
 	h.client.complete_publish()
@@ -286,16 +286,16 @@ func module_data() -> void:
 	var with_game_field := Harness.content()
 	with_game_field.custom_fields["level"] = "from the game"
 	var pending_collect := [Callable()]
-	var options := Submission.Options.new()
+	var options := BHSubmission.BHOptions.new()
 	options.collect = func(done: Callable) -> void: pending_collect[0] = done
-	var performance := attachment(PERFORMANCE_ROW, Attachments.Kind.FILE, "")
-	var network := attachment(NETWORK_ROW, Attachments.Kind.DATA, "")
+	var performance := attachment(PERFORMANCE_ROW, BHAttachments.BHKind.FILE, "")
+	var network := attachment(NETWORK_ROW, BHAttachments.BHKind.DATA, "")
 	h.submission.start(h.client, with_game_field,
-			[attachment(Attachments.SCREENSHOT, Attachments.Kind.IMAGE), performance, network], options)
+			[attachment(BHAttachments.SCREENSHOT, BHAttachments.BHKind.IMAGE), performance, network], options)
 	check("preparing while the modules collect", h.submission.get_state(), State.PREPARING)
 	check_false("no draft yet", h.client.calls.has("draft"))
 
-	var collected := Submission.Contribution.new()
+	var collected := BHSubmission.BHContribution.new()
 	collected.custom_fields = {"performance": "FPS: avg 60", "latency": "ping.betahub.io: 20ms", "level": "from a module"}
 	collected.device_info = "PC: Test CPU, Test GPU, 16 GB RAM, Windows 11"
 	var filled := performance.copy()
@@ -325,14 +325,14 @@ func module_file_deleted_on_failure() -> void:
 	var csv := write_owned_file("module.csv")
 	var screenshot := write_owned_file("module-shot.jpg")
 	var h := Harness.new()
-	var options := Submission.Options.new()
+	var options := BHSubmission.BHOptions.new()
 	options.collect = func(done: Callable) -> void:
-		var collected := Submission.Contribution.new()
-		var row := attachment(PERFORMANCE_ROW, Attachments.Kind.FILE, csv)
+		var collected := BHSubmission.BHContribution.new()
+		var row := attachment(PERFORMANCE_ROW, BHAttachments.BHKind.FILE, csv)
 		row.remove_after_upload = true
 		collected.attachments = [row]
 		done.call(collected)
-	h.start([owned_screenshot(screenshot), attachment(PERFORMANCE_ROW, Attachments.Kind.FILE, "")], options)
+	h.start([owned_screenshot(screenshot), attachment(PERFORMANCE_ROW, BHAttachments.BHKind.FILE, "")], options)
 	h.client.complete_draft("refused")
 	check_false("the module's file goes with the failed report", FileAccess.file_exists(csv))
 	check_true("the form's screenshot stays for Try again", FileAccess.file_exists(screenshot))
@@ -345,15 +345,15 @@ func let_go_while_collecting() -> void:
 	const NETWORK_ROW := "network-latency"
 	var shot := write_owned_file("collecting.jpg")
 	var pending_collect := [Callable()]
-	var options := Submission.Options.new()
+	var options := BHSubmission.BHOptions.new()
 	options.collect = func(done: Callable) -> void: pending_collect[0] = done
 
 	var h := Harness.new()
-	h.start([owned_screenshot(shot), attachment(NETWORK_ROW, Attachments.Kind.DATA, "")], options)
+	h.start([owned_screenshot(shot), attachment(NETWORK_ROW, BHAttachments.BHKind.DATA, "")], options)
 	check("waiting for the modules", h.submission.get_state(), State.PREPARING)
 	check_true("its screenshot is in use while it waits", h.submission.is_using_file(shot))
 	h.submission.publish_when_ready()
-	(pending_collect[0] as Callable).call(Submission.Contribution.new())
+	(pending_collect[0] as Callable).call(BHSubmission.BHContribution.new())
 	h.client.complete_draft()
 	check("publishes on its own", h.submission.get_state(), State.PUBLISHING)
 	h.client.complete_upload()
@@ -367,7 +367,7 @@ func let_go_while_collecting() -> void:
 	var refused := Harness.new()
 	refused.start([owned_screenshot(refused_shot)], options)
 	refused.submission.publish_when_ready()
-	(pending_collect[0] as Callable).call(Submission.Contribution.new())
+	(pending_collect[0] as Callable).call(BHSubmission.BHContribution.new())
 	refused.client.complete_draft("refused")
 	check_false("the screenshot of a report let go is deleted", FileAccess.file_exists(refused_shot))
 
@@ -376,11 +376,11 @@ func recording_saved_after_draft() -> void:
 	test("RecordingSavedAfterDraft")
 	var h := Harness.new()
 	var save_calls := [0]
-	var options := Submission.Options.new()
+	var options := BHSubmission.BHOptions.new()
 	options.save_recording = func() -> String:
 		save_calls[0] += 1
 		return SAVED_VIDEO_PATH
-	h.start([attachment(Attachments.RECORDING, Attachments.Kind.CLIP, "")], options)
+	h.start([attachment(BHAttachments.RECORDING, BHAttachments.BHKind.CLIP, "")], options)
 	check("not saved before the draft", save_calls[0], 0)
 	h.client.complete_draft()
 	check("saved once after the draft", save_calls[0], 1)
@@ -388,12 +388,12 @@ func recording_saved_after_draft() -> void:
 
 	# And when saving fails the item fails, but the report goes on.
 	var h2 := Harness.new()
-	var failing := Submission.Options.new()
+	var failing := BHSubmission.BHOptions.new()
 	failing.save_recording = func() -> String: return ""
-	h2.start([attachment(Attachments.RECORDING, Attachments.Kind.CLIP, ""),
-			attachment(Attachments.GAME_LOG, Attachments.Kind.LOG)], failing)
+	h2.start([attachment(BHAttachments.RECORDING, BHAttachments.BHKind.CLIP, ""),
+			attachment(BHAttachments.GAME_LOG, BHAttachments.BHKind.LOG)], failing)
 	h2.client.complete_draft()
-	check("recording failed", h2.status(Attachments.RECORDING), Upload.FAILED)
+	check("recording failed", h2.status(BHAttachments.RECORDING), Upload.FAILED)
 	check("log still uploads", h2.client.pending_uploads.size(), 1)
 
 
@@ -411,7 +411,7 @@ func files_in_use() -> void:
 	const SHOT := "C:/Saved/BH_Screenshot_a.jpg"
 	var h := Harness.new()
 	check_false("nothing before it starts", h.submission.is_using_file(SHOT))
-	h.start([attachment(Attachments.SCREENSHOT, Attachments.Kind.IMAGE, SHOT)])
+	h.start([attachment(BHAttachments.SCREENSHOT, BHAttachments.BHKind.IMAGE, SHOT)])
 	check_true("while the draft is created", h.submission.is_using_file(SHOT))
 	check_false("only its own files", h.submission.is_using_file("C:/Saved/BH_Screenshot_b.jpg"))
 	h.client.complete_draft()
@@ -424,9 +424,9 @@ func files_in_use() -> void:
 
 func attachment_set() -> void:
 	test("Attachments.Set")
-	var set := Attachments.AttachmentSet.new()
-	var shot := attachment(Attachments.SCREENSHOT, Attachments.Kind.IMAGE)
-	var log := attachment(Attachments.GAME_LOG, Attachments.Kind.LOG)
+	var set := BHAttachments.BHAttachmentSet.new()
+	var shot := attachment(BHAttachments.SCREENSHOT, BHAttachments.BHKind.IMAGE)
+	var log := attachment(BHAttachments.GAME_LOG, BHAttachments.BHKind.LOG)
 	log.included_by_default = false
 	set.add(shot)
 	set.add(log)
@@ -434,23 +434,23 @@ func attachment_set() -> void:
 	duplicate.file_path = "C:/other"
 	set.add(duplicate)
 	check("first id wins", set.size(), 2)
-	check("kept the first", set.find(Attachments.SCREENSHOT).file_path, "C:/file")
-	check_true("included by default", set.is_included(Attachments.SCREENSHOT))
-	check_false("left out by default", set.is_included(Attachments.GAME_LOG))
-	set.toggle(Attachments.GAME_LOG)
-	set.toggle(Attachments.SCREENSHOT)
+	check("kept the first", set.find(BHAttachments.SCREENSHOT).file_path, "C:/file")
+	check_true("included by default", set.is_included(BHAttachments.SCREENSHOT))
+	check_false("left out by default", set.is_included(BHAttachments.GAME_LOG))
+	set.toggle(BHAttachments.GAME_LOG)
+	set.toggle(BHAttachments.SCREENSHOT)
 	check("one included", set.included_count(), 1)
-	check("included in order", set.included()[0].id, Attachments.GAME_LOG)
-	check("bytes", Attachments.format_file_size(12), "12 B")
-	check("kilobytes", Attachments.format_file_size(340 * 1024 + 300), "340 KB")
-	check("megabytes", Attachments.format_file_size(1258291), "1.2 MB")
+	check("included in order", set.included()[0].id, BHAttachments.GAME_LOG)
+	check("bytes", BHAttachments.format_file_size(12), "12 B")
+	check("kilobytes", BHAttachments.format_file_size(340 * 1024 + 300), "340 KB")
+	check("megabytes", BHAttachments.format_file_size(1258291), "1.2 MB")
 
 
 func released_when_done() -> void:
 	test("ReleasedWhenDone")
 	# Kept alive by the addon while on its way, and nothing holds it once it is done.
 	var client := FakeClient.new()
-	var submission := Submission.new()
+	var submission := BHSubmission.new()
 	var ref: WeakRef = weakref(submission)
 	submission.start(client, Harness.content(), two_attachments())
 	submission = null
@@ -458,7 +458,7 @@ func released_when_done() -> void:
 	client.complete_draft()
 	client.complete_upload()
 	client.complete_upload()
-	(ref.get_ref() as Submission).publish(false)
+	(ref.get_ref() as BHSubmission).publish(false)
 	client.complete_publish()
 	await process_frame
 	check_true("freed once published", ref.get_ref() == null)

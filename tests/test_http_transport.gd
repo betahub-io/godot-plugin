@@ -2,7 +2,7 @@ extends "bh_test.gd"
 ## The real transport (Godot's HTTPRequest) against a server on the loopback interface: the method,
 ## path, headers and body it sends, and the answer it hands back.
 
-const Http := preload("res://addons/betahub/report/bh_http.gd")
+const BHHttp := preload("res://addons/betahub/report/bh_http.gd")
 
 const HOST := "127.0.0.1"
 const TIMEOUT_FRAMES := 600
@@ -63,12 +63,12 @@ func sends_and_receives() -> void:
 		return
 	var body := "{\"id\": \"4821\"}"
 	loopback.reply = "HTTP/1.1 201 Created\r\nContent-Type: application/json\r\nContent-Length: %d\r\nConnection: close\r\n\r\n%s" % [body.length(), body]
-	var form := Http.Form.new()
+	var form := BHHttp.BHForm.new()
 	form.add_field("issue[description]", "Zażółć gęślą jaźń")
 	var responses: Array = []
-	Http.NodeTransport.new().send(HTTPClient.METHOD_POST, "http://%s:%d/projects/pr-1/issues.json" % [HOST, loopback.port],
+	BHHttp.BHNodeTransport.new().send(HTTPClient.METHOD_POST, "http://%s:%d/projects/pr-1/issues.json" % [HOST, loopback.port],
 			PackedStringArray(["Authorization: FormUser tkn", "Content-Type: " + form.content_type()]), form.finish(), 10.0,
-			func(r: Http.Response) -> void: responses.append(r))
+			func(r: BHHttp.BHResponse) -> void: responses.append(r))
 	var answered := false
 	for i in TIMEOUT_FRAMES:
 		answered = answered or loopback.poll()
@@ -80,7 +80,7 @@ func sends_and_receives() -> void:
 	check_true("the authorization header", request.contains("Authorization: FormUser tkn"))
 	check_true("the form, as UTF-8", request.contains("name=\"issue[description]\"\r\n\r\nZażółć gęślą jaźń\r\n"))
 	if check("one response", responses.size(), 1):
-		var r: Http.Response = responses[0]
+		var r: BHHttp.BHResponse = responses[0]
 		check_true("reached the server", r.ok)
 		check("its status", r.code, 201)
 		check("its JSON", r.json(), {"id": "4821"})
@@ -95,14 +95,14 @@ func unreachable_server() -> void:
 	var port := loopback.port
 	loopback.server.stop()
 	var responses: Array = []
-	Http.NodeTransport.new().send(HTTPClient.METHOD_POST, "http://%s:%d/x" % [HOST, port], PackedStringArray(),
-			PackedByteArray(), 5.0, func(r: Http.Response) -> void: responses.append(r))
+	BHHttp.BHNodeTransport.new().send(HTTPClient.METHOD_POST, "http://%s:%d/x" % [HOST, port], PackedStringArray(),
+			PackedByteArray(), 5.0, func(r: BHHttp.BHResponse) -> void: responses.append(r))
 	for i in TIMEOUT_FRAMES:
 		if not responses.is_empty():
 			break
 		await process_frame
 	if check("one response", responses.size(), 1):
-		check_false("not reached", (responses[0] as Http.Response).ok)
+		check_false("not reached", (responses[0] as BHHttp.BHResponse).ok)
 
 
 func sends_while_the_game_is_paused() -> void:
@@ -114,8 +114,8 @@ func sends_while_the_game_is_paused() -> void:
 	loopback.reply = "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}"
 	paused = true
 	var responses: Array = []
-	Http.NodeTransport.new().send(HTTPClient.METHOD_GET, "http://%s:%d/x" % [HOST, loopback.port], PackedStringArray(),
-			PackedByteArray(), 5.0, func(r: Http.Response) -> void: responses.append(r))
+	BHHttp.BHNodeTransport.new().send(HTTPClient.METHOD_GET, "http://%s:%d/x" % [HOST, loopback.port], PackedStringArray(),
+			PackedByteArray(), 5.0, func(r: BHHttp.BHResponse) -> void: responses.append(r))
 	for i in TIMEOUT_FRAMES:
 		loopback.poll()
 		if not responses.is_empty():

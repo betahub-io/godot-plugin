@@ -4,7 +4,7 @@ extends SceneTree
 ##
 ##   godot --headless --path . -s tests/test_report_model.gd
 
-const Model := preload("res://addons/betahub/report/bh_report_model.gd")
+const BHModel := preload("res://addons/betahub/report/bh_report_model.gd")
 const VECTORS := "res://tests/vectors/report_screen_model.json"
 const EXIT_FAILED := 1
 
@@ -58,25 +58,25 @@ static func _text(v: Variant) -> String:
 	return out
 
 
-static func _fields(names: Array) -> Array[Model.Field]:
-	var fields: Array[Model.Field] = []
+static func _fields(names: Array) -> Array[BHModel.BHField]:
+	var fields: Array[BHModel.BHField] = []
 	for n in names:
-		fields.append(_enum(Model.Field, n))
+		fields.append(_enum(BHModel.BHField, n))
 	return fields
 
 
 func _run_focus(scenario: Dictionary) -> void:
-	var f := Model.ComposeFocus.new()
-	f.reset(_fields(scenario["fields"]), int(scenario["attachments"]), _enum(Model.Field, scenario["initial"]))
+	var f := BHModel.BHComposeFocus.new()
+	f.reset(_fields(scenario["fields"]), int(scenario["attachments"]), _enum(BHModel.BHField, scenario["initial"]))
 	for i in scenario["ops"].size():
 		var op: Dictionary = scenario["ops"][i]
 		match op["op"]:
 			"move":
-				f.move(_enum(Model.Direction, op["dir"]))
+				f.move(_enum(BHModel.BHDirection, op["dir"]))
 			"step":
 				f.step(int(op["delta"]))
 			"focus_field":
-				f.focus_field(_enum(Model.Field, op["field"]))
+				f.focus_field(_enum(BHModel.BHField, op["field"]))
 			"focus_attachment":
 				f.focus_attachment(int(op["index"]))
 		var where := "focus %s op %d (%s)" % [scenario["from"], i, op.get("why", op["op"])]
@@ -86,7 +86,7 @@ func _run_focus(scenario: Dictionary) -> void:
 				"on_field":
 					_check(where, key, f.on_field(), expect[key])
 				"field":
-					_check(where, key, _name(Model.Field, f.field()), expect[key])
+					_check(where, key, _name(BHModel.BHField, f.field()), expect[key])
 				"attachment":
 					_check(where, key, f.attachment(), expect[key])
 				"last_attachment":
@@ -97,12 +97,12 @@ func _run_focus(scenario: Dictionary) -> void:
 					_failures.append("%s: unknown expectation %s" % [where, key])
 
 
-func _state(base: Dictionary, over: Dictionary) -> Model.ScreenState:
+func _state(base: Dictionary, over: Dictionary) -> BHModel.BHScreenState:
 	var d := base.duplicate()
 	d.merge(over, true)
-	var s := Model.ScreenState.new()
-	s.screen = _enum(Model.Screen, d["screen"])
-	s.report_type = _enum(Model.ReportType, d["type"])
+	var s := BHModel.BHScreenState.new()
+	s.screen = _enum(BHModel.BHScreen, d["screen"])
+	s.report_type = _enum(BHModel.BHReportType, d["type"])
 	s.configured = d["configured"]
 	s.configuration_error = d["configuration_error"]
 	s.development_build = d["development_build"]
@@ -119,18 +119,18 @@ func _state(base: Dictionary, over: Dictionary) -> Model.ScreenState:
 	s.typing = d["typing"]
 	s.pad_glyphs = d["pad_glyphs"]
 	var focus: Dictionary = d["focus"]
-	s.focus.reset(_fields(focus["fields"]), int(focus["attachments"]), Model.Field.DESCRIPTION)
+	s.focus.reset(_fields(focus["fields"]), int(focus["attachments"]), BHModel.BHField.DESCRIPTION)
 	if focus.has("attachment"):
 		s.focus.focus_attachment(int(focus["attachment"]))
 	else:
-		s.focus.focus_field(_enum(Model.Field, focus["field"]))
+		s.focus.focus_field(_enum(BHModel.BHField, focus["field"]))
 	s.attachment_included.assign(d["attachment_included"])
 	s.preview_is_log = d["preview_is_log"]
 	s.log_at_top = d["log_at_top"]
 	s.log_at_end = d["log_at_end"]
 	s.issue_id = d["issue_id"]
 	s.can_email = d["can_email"]
-	s.sent_focus = _enum(Model.SentFocus, d["sent_focus"])
+	s.sent_focus = _enum(BHModel.BHSentFocus, d["sent_focus"])
 	return s
 
 
@@ -142,31 +142,31 @@ func _run_case(base: Dictionary, case: Dictionary) -> void:
 		var e: Variant = expect[key]
 		match key:
 			"can_send":
-				_check(where, key, Model.can_send(s), e)
+				_check(where, key, BHModel.can_send(s), e)
 			"has_unsent_text":
-				_check(where, key, Model.has_unsent_text(s), e)
+				_check(where, key, BHModel.has_unsent_text(s), e)
 			"link_focused":
-				_check(where, key, Model.link_focused(s), e)
+				_check(where, key, BHModel.link_focused(s), e)
 			"description_note":
-				_check(where, key, Model.description_note(s), e)
+				_check(where, key, BHModel.description_note(s), e)
 			"terms_note":
-				_check(where, key, Model.terms_note(s), e)
+				_check(where, key, BHModel.terms_note(s), e)
 			"description_tag":
-				_check_tag(where, key, Model.description_tag(s), e)
+				_check_tag(where, key, BHModel.description_tag(s), e)
 			"header":
-				var h := Model.header(s)
+				var h := BHModel.header(s)
 				for k in e:
-					var actual: Variant = _name(Model.Tone, h.tone) if k == "tone" else h.get(k)
+					var actual: Variant = _name(BHModel.BHTone, h.tone) if k == "tone" else h.get(k)
 					_check(where, "header." + k, actual, e[k])
 			"prompts":
-				var bar := Model.prompts(s)
+				var bar := BHModel.prompts(s)
 				for side in e:
 					_check_prompts(where, side, bar.get(side), e[side])
 			_:
 				_failures.append("%s: unknown expectation %s" % [where, key])
 
 
-func _check_tag(where: String, what: String, tag: Model.TagText, e: Dictionary) -> void:
+func _check_tag(where: String, what: String, tag: BHModel.BHTagText, e: Dictionary) -> void:
 	for k in e:
 		_check(where, "%s.%s" % [what, k], tag.get(k), e[k])
 
@@ -174,48 +174,48 @@ func _check_tag(where: String, what: String, tag: Model.TagText, e: Dictionary) 
 func _check_prompts(where: String, side: String, actual: Array, expected: Array) -> void:
 	_check(where, side + " prompts", actual.size(), expected.size())
 	for i in mini(actual.size(), expected.size()):
-		var p: Model.Prompt = actual[i]
+		var p: BHModel.BHPrompt = actual[i]
 		for k in expected[i]:
-			var value: Variant = _name(Model.Action, p.action) if k == "action" else p.get(k)
+			var value: Variant = _name(BHModel.BHAction, p.action) if k == "action" else p.get(k)
 			_check(where, "%s[%d].%s" % [side, i, k], value, expected[i][k])
 
 
 func _run_functions(fns: Dictionary) -> void:
 	for c in fns["upload_value"]:
-		var upload := Model.UploadState.new()
-		upload.status = _enum(Model.UploadStatus, c["status"])
+		var upload := BHModel.BHUploadState.new()
+		upload.status = _enum(BHModel.BHUploadStatus, c["status"])
 		upload.progress = c["progress"]
-		var v := Model.upload_value(c["included"], upload)
+		var v := BHModel.upload_value(c["included"], upload)
 		for k in c["expect"]:
-			var actual: Variant = _name(Model.Tone, v.tone) if k == "tone" else v.get(k)
+			var actual: Variant = _name(BHModel.BHTone, v.tone) if k == "tone" else v.get(k)
 			_check("upload_value %s" % c["status"], k, actual, c["expect"][k])
 	for c in fns["included_value"]:
-		var v := Model.included_value(c["included"])
+		var v := BHModel.included_value(c["included"])
 		for k in c["expect"]:
 			_check("included_value %s" % c["included"], k, v.get(k), c["expect"][k])
 	for c in fns["log_tail"]:
-		_check("log_tail", "lines", Array(Model.log_tail(c["log"], int(c["max_lines"]))), c["expect"])
+		_check("log_tail", "lines", Array(BHModel.log_tail(c["log"], int(c["max_lines"]))), c["expect"])
 	for c in fns["log_line_tone"]:
-		_check("log_line_tone %s" % c["line"], "tone", _name(Model.Tone, Model.log_line_tone(c["line"])), c["expect"])
+		_check("log_line_tone %s" % c["line"], "tone", _name(BHModel.BHTone, BHModel.log_line_tone(c["line"])), c["expect"])
 	for c in fns["format_duration"]:
-		_check("format_duration %d" % c["seconds"], "text", Model.format_duration(int(c["seconds"])), c["expect"])
+		_check("format_duration %d" % c["seconds"], "text", BHModel.format_duration(int(c["seconds"])), c["expect"])
 	for c in fns["looks_like_email"]:
 		var email := _text(c["email"])
-		_check("looks_like_email %s" % c.get("why", email), "result", Model.looks_like_email(email), c["expect"])
+		_check("looks_like_email %s" % c.get("why", email), "result", BHModel.looks_like_email(email), c["expect"])
 	for c in fns["screen_for"]:
-		var screen := Model.screen_for(_enum(Model.SubmissionState, c["state"]))
-		_check("screen_for %s" % c["state"], "screen", _name(Model.Screen, screen), c["expect"])
+		var screen := BHModel.screen_for(_enum(BHModel.BHSubmissionState, c["state"]))
+		_check("screen_for %s" % c["state"], "screen", _name(BHModel.BHScreen, screen), c["expect"])
 	for c in fns["arrow_leaves_field"]:
 		_check("arrow_leaves_field %s" % c, "result",
-				Model.arrow_leaves_field(c["shift"], c["selected"], c["at_edge"]), c["expect"])
+				BHModel.arrow_leaves_field(c["shift"], c["selected"], c["at_edge"]), c["expect"])
 	for c in fns["type_texts"]:
-		var t: Model.ReportType = _enum(Model.ReportType, c["type"])
+		var t: BHModel.BHReportType = _enum(BHModel.BHReportType, c["type"])
 		var texts := {
-			"report_title": Model.report_title(t),
-			"description_label": Model.description_label(t),
-			"description_prompt": Model.description_prompt(t),
-			"link_name": Model.link_name(t),
-			"sent_with_label": Model.sent_with_label(t),
+			"report_title": BHModel.report_title(t),
+			"description_label": BHModel.description_label(t),
+			"description_prompt": BHModel.description_prompt(t),
+			"link_name": BHModel.link_name(t),
+			"sent_with_label": BHModel.sent_with_label(t),
 		}
 		for k in c["expect"]:
 			_check("type_texts %s" % c["type"], k, texts[k], c["expect"][k])

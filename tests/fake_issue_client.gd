@@ -19,14 +19,14 @@ var calls := PackedStringArray()
 ## Another record of the calls, which a test can share between clients (one BetaHub).
 var record: Array = []
 var inline_seen: Array = []
-var content_seen: ReportContent
+var content_seen: BHReportContent
 var pending_draft := Callable()
 var pending_uploads: Array[PendingUpload] = []
 var pending_email := Callable()
 var pending_publish := Callable()
 
 
-func create_draft(content: ReportContent, inline_attachments: Array, on_done: Callable) -> void:
+func create_draft(content: BHReportContent, inline_attachments: Array, on_done: Callable) -> void:
 	_call("draft")
 	inline_seen = inline_attachments
 	content_seen = content
@@ -71,7 +71,7 @@ func _call(what: String) -> void:
 
 
 func complete_draft(error := "") -> void:
-	var result := DraftResult.new("", "", error) if error != "" else DraftResult.new(DRAFT_ID, DRAFT_URL)
+	var result := BHDraftResult.new("", "", error) if error != "" else BHDraftResult.new(DRAFT_ID, DRAFT_URL)
 	var done := pending_draft
 	pending_draft = Callable()
 	done.call(result)
